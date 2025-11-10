@@ -157,3 +157,7 @@ line-ending = "lf"
 
 # This is only required because we have invalid on-purpose code in docstrings:
 docstring-code-format = false
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
