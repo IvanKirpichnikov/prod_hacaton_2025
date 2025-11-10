@@ -437,7 +437,7 @@ wheels = [
 [[package]]
 name = "template-project"
 version = "1.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "adaptix" },
     { name = "argon2-cffi" },
