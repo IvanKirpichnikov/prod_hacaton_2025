@@ -1,3 +1,5 @@
+import asyncio
+
 from dishka import FromDishka
 from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter

@@ -1,3 +1,5 @@
+import asyncio
+import sys
 from logging.config import fileConfig
 import os
 from pathlib import Path
@@ -6,6 +8,9 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 from template_project.web_api.configuration import load_configuration
 
@@ -23,10 +28,12 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 from template_project.adapters.data_gateways.tables import meta_data
+
 target_metadata = meta_data
 
 configuration = load_configuration(Path(os.environ["CONFIGURATION_PATH"]))
 config.set_main_option("sqlalchemy.url", configuration.database.url.get_value())
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
