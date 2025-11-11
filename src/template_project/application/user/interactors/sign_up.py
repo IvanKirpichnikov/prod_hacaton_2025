@@ -43,7 +43,9 @@ class UserSignUpInteractor:
 
         response = UserSignUpResponse(access_token=crypted_access_token)
 
-        self.unit_of_work.add(user, access_token)
+        for entity in (user, access_token):  # preserve creation order
+            await self.unit_of_work.add(entity)
+
         await self.unit_of_work.commit()
 
         return response

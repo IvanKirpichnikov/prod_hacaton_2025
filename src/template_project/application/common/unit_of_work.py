@@ -4,7 +4,7 @@ from typing import Any, Protocol
 
 class UnitOfWork(Protocol):
     @abstractmethod
-    def add(self, *entities: Any) -> None:
+    async def add(self, *entities: Any) -> None:
         raise NotImplementedError
 
     @abstractmethod
