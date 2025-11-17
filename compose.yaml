@@ -1,6 +1,7 @@
+name: prod-hackaton-template
+
 services:
   backend:
-    image: template-project-backend
     build:
       context: .
       dockerfile: Containerfile
@@ -42,7 +43,6 @@ services:
     shm_size: 4mb
 
   tests:
-    image: template-project-tests
     build:
       context: .
       dockerfile: Containerfile
@@ -89,7 +89,6 @@ services:
         target: /app/cov
 
   migrations:
-    image: template-project-migrations
     build:
       context: .
       dockerfile: Containerfile

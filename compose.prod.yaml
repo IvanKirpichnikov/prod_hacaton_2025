@@ -1,0 +1,9 @@
+services:
+  backend:
+    image: "${REGISTRY_PREFIX}/backend"
+
+  tests:
+    image: "${REGISTRY_PREFIX}/backend-tests"
+
+  migrations:
+    image: "${REGISTRY_PREFIX}/backend-migrations"
