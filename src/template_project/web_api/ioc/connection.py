@@ -17,7 +17,7 @@ class ConnectionProvider(Provider):
     async def async_session(self, engine: AsyncEngine) -> AsyncIterable[AsyncSession]:
         session = AsyncSession(
             bind=engine,
-            expire_on_commit=True,
+            expire_on_commit=False,
         )
         async with session:
             yield session
