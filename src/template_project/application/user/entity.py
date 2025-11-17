@@ -11,14 +11,14 @@ UserId = NewType("UserId", UUID)
 
 @to_entity
 class User(Entity[UserId]):
-    email: str
-    hashed_password: str
+    email: str | None
+    hashed_password: str | None
 
     @classmethod
     def factory(
         cls,
-        email: str,
-        hashed_password: str,
+        email: str | None = None,
+        hashed_password: str | None = None,
     ) -> Self:
         return cls(
             id=UserId(uuid7()),
