@@ -37,10 +37,17 @@ class ServerConfiguration:
 
 
 @to_configuration
+class YandexOAuthConfiguration:
+    client_id: str
+    client_secret: SecretString
+
+
+@to_configuration
 class Configuration:
     server: ServerConfiguration
     database: DatabaseConfiguration
     access_token: AccessTokenConfiguration
+    yandex_oauth: YandexOAuthConfiguration
 
 
 retort = Retort(

@@ -1,10 +1,10 @@
-from typing import override, Any
 from json import JSONDecodeError
+from typing import Any, override
 
 import httpx
 
 from template_project.application.common.containers import SecretString
-from template_project.application.common.oauth_client import (
+from template_project.application.common.oauth.yandex import (
     OAuthClient,
     OAuthExchangeCodeError,
     OAuthLoadUserInfoError,

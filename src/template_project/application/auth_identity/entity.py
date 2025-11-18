@@ -13,6 +13,7 @@ AuthIdentityId = NewType("AuthIdentityId", UUID)
 
 class AuthMethod(StrEnum):
     EMAIL = "email"
+    YANDEX = "yandex"
 
 
 @to_entity
