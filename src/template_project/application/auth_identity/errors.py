@@ -1,10 +1,7 @@
-from typing import TYPE_CHECKING, override
+from typing import override
 
 from template_project.application.auth_identity.entity import AuthMethod
 from template_project.application.common.errors import ApplicationError, to_error
-
-if TYPE_CHECKING:
-    pass
 
 
 @to_error
