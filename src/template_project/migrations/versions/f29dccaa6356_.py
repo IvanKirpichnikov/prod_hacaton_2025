@@ -24,7 +24,7 @@ def upgrade() -> None:
     op.create_table('auth_identities',
     sa.Column('id', sa.UUID(), nullable=False),
     sa.Column('user_id', sa.UUID(), nullable=False),
-    sa.Column('method', sa.Enum('EMAIL', name='auth_method'), nullable=False),
+    sa.Column('method', sa.Enum('EMAIL', 'YANDEX', name='auth_method'), nullable=False),
     sa.Column('identifier', sa.String(), nullable=False),
     sa.Column('secret_key', sa.String(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
