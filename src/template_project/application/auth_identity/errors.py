@@ -22,3 +22,13 @@ class AuthError(ApplicationError):
 @to_error
 class InvalidCodeError(ApplicationError):
     pass
+
+
+@to_error
+class InvalidCredentialsError(ApplicationError):
+    pass
+
+
+@to_error
+class UserNotFoundError(ApplicationError):
+    pass

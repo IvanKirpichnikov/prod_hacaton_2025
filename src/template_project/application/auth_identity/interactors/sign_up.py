@@ -23,7 +23,7 @@ class UserSignUpResponse:
 
 
 @to_interactor
-class AuthIdentityInteractor:
+class SignUpInteractor:
     unit_of_work: UnitOfWork
     password_hasher: PasswordHasher
     auth_identity_data_gateway: AuthIdentityDataGateway
