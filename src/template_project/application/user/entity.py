@@ -11,18 +11,9 @@ UserId = NewType("UserId", UUID)
 
 @to_entity
 class User(Entity[UserId]):
-    email: str | None
-    hashed_password: str | None
-
     @classmethod
-    def factory(
-        cls,
-        email: str | None = None,
-        hashed_password: str | None = None,
-    ) -> Self:
+    def factory(cls) -> Self:
         return cls(
             id=UserId(uuid7()),
-            email=email,
-            hashed_password=hashed_password,
             created_at=datetime.now(tz=UTC),
         )

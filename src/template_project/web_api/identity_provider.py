@@ -32,9 +32,7 @@ class WebApiIdentityProvider(IdentityProvider):
 
     @override
     async def get_current_user(self) -> User:
-        auth_tokn = self._request.headers[AUTH_HEADER]
-
-        access_token_id = self._parse_token(auth_tokn)
+        access_token_id = self._parse_token()
         if access_token_id is None:
             raise UserUnauthorizedError
 
@@ -54,7 +52,7 @@ class WebApiIdentityProvider(IdentityProvider):
 
         return user
 
-    def _parse_token(self, token: str) -> AccessTokenId | None:
+    def _parse_token(self) -> AccessTokenId | None:
         authorization_header = self._request.headers.get(AUTH_HEADER)
 
         if authorization_header is None:

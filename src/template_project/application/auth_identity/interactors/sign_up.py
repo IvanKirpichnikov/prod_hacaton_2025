@@ -14,6 +14,7 @@ from template_project.application.common.oauth.yandex import (
 from template_project.application.common.unit_of_work import UnitOfWork
 from template_project.application.user.entity import User, UserId
 from template_project.application.user.password_utils import PasswordHasher
+from template_project.application.user.profile.entity import Profile
 
 
 @to_data_structure
@@ -46,10 +47,7 @@ class SignUpInteractor:
 
         hashed_password = self.password_hasher.hash(password)
 
-        user = User.factory(
-            email=email,
-            hashed_password=hashed_password,
-        )
+        user = User.factory()
 
         auth_identity = AuthIdentity.factory(
             user_id=user.id,
@@ -61,7 +59,9 @@ class SignUpInteractor:
         access_token = self.access_token_factory.execute(user.id)
         crypted_access_token = self.access_token_cryptographer.crypto(access_token.id)
 
-        for entity in (user, auth_identity, access_token):
+        profile = Profile.factory(user_id=user.id, email=email)
+
+        for entity in (user, auth_identity, access_token, profile):
             await self.unit_of_work.add(entity)
 
         await self.unit_of_work.commit()
@@ -101,8 +101,11 @@ class SignUpInteractor:
                 secret_key=None,
             )
 
+            profile = Profile.factory(user_id=user_id)
+
             await self.unit_of_work.add(user)
             await self.unit_of_work.add(auth_identity)
+            await self.unit_of_work.add(profile)
 
         access_token = self.access_token_factory.execute(user_id)
         crypted_access_token = self.access_token_cryptographer.crypto(access_token.id)
