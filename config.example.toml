@@ -13,3 +13,6 @@ expires_in = 86400
 [yandex_oauth]
 client_id = "..."
 client_secret = "..."
+
+[firebase]
+certificate_path = "firebase.json"
