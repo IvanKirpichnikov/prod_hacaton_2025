@@ -1,9 +1,9 @@
 services:
   backend:
-    image: "${REGISTRY_PREFIX}/backend"
+    image: "${REGISTRY_PREFIX}/backend:${IMAGE_TAG}"
 
   tests:
-    image: "${REGISTRY_PREFIX}/backend-tests"
+    image: "${REGISTRY_PREFIX}/backend-tests:${IMAGE_TAG}"
 
   migrations:
-    image: "${REGISTRY_PREFIX}/backend-migrations"
+    image: "${REGISTRY_PREFIX}/backend-migrations:${IMAGE_TAG}"
