@@ -213,7 +213,6 @@ lint:
     - uv sync --group linters --frozen
     - source $UV_PROJECT_ENVIRONMENT/bin/activate
     - just lint
-    - exit 1
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
