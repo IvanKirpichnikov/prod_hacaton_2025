@@ -12,7 +12,7 @@ from template_project.application.user.profile.interactors.patch_profile import 
 )
 
 security = HTTPBearer()
-router = APIRouter(route_class=DishkaRoute, dependencies=[Depends(security)])
+router = APIRouter(route_class=DishkaRoute, tags=["Profile"], dependencies=[Depends(security)])
 
 
 class GetProfileResponse(BaseModel):

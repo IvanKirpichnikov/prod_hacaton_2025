@@ -29,7 +29,6 @@ tests:
     just up
 
     docker compose --profile migrations --profile tests up tests --remove-orphans --abort-on-container-exit
-    coverage report
 
 # =========
 # > Lints

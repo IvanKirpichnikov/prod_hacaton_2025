@@ -56,6 +56,7 @@ class DatabaseClearer:
                 END $$;
             """),
         )
+        await self._session.commit()
 
 
 class TestProvider(Provider):

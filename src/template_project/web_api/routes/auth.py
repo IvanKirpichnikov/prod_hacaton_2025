@@ -14,7 +14,7 @@ from template_project.application.auth_identity.interactors.sign_in import SignI
 from template_project.application.auth_identity.interactors.sign_up import SignUpInteractor
 from template_project.application.common.containers import SecretString
 
-router = APIRouter(route_class=DishkaRoute)
+router = APIRouter(route_class=DishkaRoute, tags=["Auth"])
 
 
 class EmailSignUpRequest(BaseModel):

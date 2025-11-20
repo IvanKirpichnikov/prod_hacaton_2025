@@ -2,7 +2,7 @@ from dishka.integrations.fastapi import DishkaRoute
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-router = APIRouter(route_class=DishkaRoute)
+router = APIRouter(route_class=DishkaRoute, tags=["Health"])
 
 
 class HealthcheckResponse(BaseModel):
