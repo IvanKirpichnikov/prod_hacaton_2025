@@ -5,6 +5,7 @@ from tomllib import loads
 from typing import dataclass_transform
 
 from adaptix import P, Retort, loader
+from cryptography.fernet import Fernet
 
 from template_project.application.common.containers import SecretString
 
@@ -23,6 +24,13 @@ class DatabaseConfiguration:
 class AccessTokenConfiguration:
     crypto_key: str
     expires_in: timedelta
+
+    def __post_init__(self) -> None:
+        try:
+            Fernet(self.crypto_key)
+        except ValueError as error:
+            msg = "access_token.crypto_key must be a valid 32-byte url-safe base64 key"
+            raise ValueError(msg) from error
 
 
 @to_configuration

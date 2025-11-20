@@ -7,7 +7,7 @@ access_log = true
 url = "postgresql+psycopg://username:password@host:port/database"
 
 [access_token]
-crypto_key = "..."
+crypto_key = "..." # 32-byte url-safe base64 key
 expires_in = 86400
 
 [yandex_oauth]
