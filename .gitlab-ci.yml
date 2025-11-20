@@ -208,8 +208,9 @@ lint:
   <<: *uv-job
   stage: test
   script:
-    - export PATH="$HOME/.local/bin:$PATH"
+    - source $HOME/.local/bin/env
     - uv sync --group linters --frozen
+    - source $UV_PROJECT_ENVIRONMENT/bin/activate
     - just lint
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
