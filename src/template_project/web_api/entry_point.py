@@ -43,7 +43,7 @@ LOG_CONFIG: Final = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    configuration: Configuration = app.state.dishka_container.context[Configuration]
+    configuration: Configuration = await app.state.dishka_container.get(Configuration)
     cred = credentials.Certificate(configuration.firebase.certificate_path)
     firebase_admin.initialize_app(cred)
     yield

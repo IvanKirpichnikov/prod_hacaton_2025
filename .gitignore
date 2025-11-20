@@ -2,6 +2,7 @@
 config.toml
 docker-compose.yml
 .idea
+firebase.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
