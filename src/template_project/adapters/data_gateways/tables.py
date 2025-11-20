@@ -15,6 +15,7 @@ from sqlalchemy.orm import registry
 from template_project.application.access_token.entity import AccessToken
 from template_project.application.auth_identity.entity import AuthIdentity, AuthMethod
 from template_project.application.user.entity import User
+from template_project.application.user.notification_device.entity import NotificationDevice
 from template_project.application.user.profile.entity import Profile
 
 meta_data = MetaData()
@@ -66,7 +67,19 @@ profile_table = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
+notification_device_table = Table(
+    "notification_devices",
+    meta_data,
+    Column("id", UUID, primary_key=True),
+    Column("user_id", UUID, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("device_id", String, nullable=False),
+    Column("deleted_at", DateTime(timezone=True)),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("user_id", "device_id", name="uq_user_device"),
+)
+
 mapper_registry.map_imperatively(User, user_table)
 mapper_registry.map_imperatively(AccessToken, access_token_table)
 mapper_registry.map_imperatively(AuthIdentity, auth_identity_table)
 mapper_registry.map_imperatively(Profile, profile_table)
+mapper_registry.map_imperatively(NotificationDevice, notification_device_table)

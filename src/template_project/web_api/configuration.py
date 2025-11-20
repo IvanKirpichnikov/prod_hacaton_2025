@@ -51,11 +51,17 @@ class YandexOAuthConfiguration:
 
 
 @to_configuration
+class FirebaseConfiguration:
+    certificate_path: str
+
+
+@to_configuration
 class Configuration:
     server: ServerConfiguration
     database: DatabaseConfiguration
     access_token: AccessTokenConfiguration
     yandex_oauth: YandexOAuthConfiguration
+    firebase: FirebaseConfiguration
 
 
 retort = Retort(
