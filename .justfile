@@ -74,12 +74,10 @@ lints-run:
 [group("Migrations")]
 [doc("Запуск миграции")]
 migrations-run tag="head":
-    docker compose run --remove-orphans migrations alembic upgrade {{tag}}
-    docker compose down postgresql
+    CONFIGURATION_PATH=config.toml alembic upgrade {{tag}}
 
 [no-cd]
 [group("Migrations")]
 [doc('Создание миграции')]
-migrations-make message:
-    docker compose run migrations alembic revision --autogenerate -m "{{message}}"
-    docker compose down postgresql
+migrations-make message="":
+    CONFIGURATION_PATH=config.toml alembic revision --autogenerate -m "{{message}}"
