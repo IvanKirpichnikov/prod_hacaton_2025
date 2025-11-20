@@ -25,6 +25,9 @@ services:
     configs:
       - source: backend_config
         target: /app/config.toml
+    secrets:
+      - source: firebase
+        target: /app/firebase.json
     env_file:
       - path: ./infrastructure/configs/backend/.env.template
         required: true
@@ -242,3 +245,7 @@ configs:
     file: ./infrastructure/configs/pgadmin/servers.json
   redis_config:
     file: ./infrastructure/configs/redis/redis.conf
+
+secrets:
+  firebase:
+    file: ./infrastructure/configs/backend/firebase.json
