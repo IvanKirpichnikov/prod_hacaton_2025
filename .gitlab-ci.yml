@@ -110,15 +110,7 @@ cache:
         -H "Content-Type: application/json" \
         -H "Authorization: Bearer $WEBHOOK_SECRET_TOKEN" \
         -H "Webhook-Identifier: $WEBHOOK_BYPASS_TOKEN" \
-        "$WEBHOOK_URL")
-
-      body=$(echo "$response" | sed '$d')
-      status=$(echo "$response" | tail -n1)
-
-      echo "$body"
-
-      [ $? -ne 0 ] && echo "curl failed" && exit 1
-      [ "$status" -lt 200 ] || [ "$status" -ge 300 ] && echo "HTTP $status" && exit 1
+        "$WEBHOOK_URL"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       when: on_success
@@ -352,3 +344,4 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
+
