@@ -247,7 +247,7 @@ test:
     PODMAN_IGNORE_CGROUPSV1_WARNING: True
   before_script:
     - dnf -y install podman podman-compose
-    - cp ./infrastructure/configs/podman/ci.conf ~/.config/containers/containers.conf
+    - cp ./infrastructure/configs/podman/ci.conf /etc/containers/containers.conf
     - cp "$TEST_STAGE_FIREBASE_CONF" ./infrastructure/configs/backend/firebase.json
     - podman info --format '{{.Host.EventLogger}}'
   script:
