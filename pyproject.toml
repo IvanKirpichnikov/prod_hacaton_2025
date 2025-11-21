@@ -38,6 +38,7 @@ tests = [
     "pytest==8.4.0",
     "coverage==7.11.0",
     "pytest_asyncio==1.2.0",
+    "dirty-equals>=0.11",
 ]
 dev = [
     { include-group = "tests" },
