@@ -35,6 +35,7 @@ from template_project.web_api.ioc.interactor import InteractorProvider
 from template_project.web_api.ioc.notifications import NotificationServiceProvider
 from template_project.web_api.ioc.oauth import OAuthClientProvider
 from template_project.web_api.ioc.storage import StorageProvider
+from tests.web_api.test_api_gateway import TestApiGateway
 
 
 class DatabaseClearer:
@@ -66,6 +67,7 @@ class DatabaseClearer:
 class TestProvider(Provider):
     scope: BaseScope | None = Scope.REQUEST
 
+    api_gateway = provide(TestApiGateway)
     database_clearer = provide(DatabaseClearer)
 
     @provide
@@ -85,6 +87,7 @@ def make_ioc(configuration: Configuration) -> AsyncContainer:
         OAuthClientProvider(),
         NotificationServiceProvider(),
         StorageProvider(),
+        TestProvider(),
         validation_settings=STRICT_VALIDATION,
         context={
             ServerConfiguration: configuration.server,
