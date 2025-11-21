@@ -26,7 +26,7 @@ class ConnectionProvider(Provider):
 
     @provide(scope=Scope.APP)
     async def s3_client(self, config: S3Config) -> AsyncIterable[AioBoto3ClientLike]:
-        session = Session()  # type: ignore[no-untyped-call]
+        session = Session()
 
         async with session.client(
             "s3",
