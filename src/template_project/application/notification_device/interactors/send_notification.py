@@ -2,8 +2,8 @@ from template_project.application.common.data_structure import to_data_structure
 from template_project.application.common.identity_provider import IdentityProvider
 from template_project.application.common.interactor import to_interactor
 from template_project.application.common.notifications.service import NotificationService
-from template_project.application.user.notification_device.data_gateway import NotificationDeviceDataGateway
-from template_project.application.user.notification_device.errors import NotificationDeviceNotFoundError
+from template_project.application.notification_device.data_gateway import NotificationDeviceDataGateway
+from template_project.application.notification_device.errors import NotificationDeviceNotFoundError
 
 
 @to_data_structure
