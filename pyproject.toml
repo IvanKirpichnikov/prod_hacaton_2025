@@ -17,6 +17,7 @@ dependencies = [
     "firebase-admin>=7.1.0",
     "aioboto3==15.5.0",
     "prometheus-fastapi-instrumentator>=7.1.0",
+    "python-multipart>=0.0.20",
 ]
 
 [dependency-groups]
