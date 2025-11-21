@@ -69,7 +69,7 @@ COPY ./src ./src
 
 COPY ./tests ./tests
 
-RUN uv pip install . -e
+RUN uv pip install -e .
 
 RUN mkdir -p /app/cov
 
