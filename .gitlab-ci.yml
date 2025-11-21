@@ -255,13 +255,13 @@ test:
           podman-compose -f compose.yaml $PROFILES logs -f 2>&1
           sleep 1
         done
-      ) | tee -a compose.log &
+      ) | grep "Error: no container" -v | tee -a compose.log &
     - LOGS_PID=$!
     - |
       REGISTRY_PREFIX=$CI_REGISTRY_IMAGE IMAGE_TAG=$CI_COMMIT_SHA \
-      podman-compose -f compose.prod.yaml -f compose.yaml \
+      podman-compose -f compose.yaml -f compose.prod.yaml \
       $PROFILES up -d --no-build --pull 2>&1 | tee compose.log
-      - |0
+      - |
       TEST_CONTAINER_ID=$(
         podman-compose ps --all --format json \
         | jq -r '.[] | select(.Labels["io.podman.compose.service"] == "tests") | .Id'
