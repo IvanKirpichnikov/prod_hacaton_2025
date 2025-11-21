@@ -120,13 +120,14 @@ cache:
   stage: build
   script:
     - |
-      buildah build . \
+      buildah bud \
         --tag $IMAGE_NAME:$CI_COMMIT_SHA \
         --file $CONTAINERFILE \
         --target $BUILDTARGET \
         --layers \
         --cache-from $IMAGE_NAME-cache \
-        --cache-to $IMAGE_NAME-cache
+        --cache-to $IMAGE_NAME-cache \
+        .
     - buildah push $IMAGE_NAME:$CI_COMMIT_SHA
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
