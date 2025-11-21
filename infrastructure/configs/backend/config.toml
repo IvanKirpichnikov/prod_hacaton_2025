@@ -4,7 +4,7 @@ port = 8080
 access_log = true
 
 [database]
-url = "postgresql+psycopg://postgres:postgres@postgres:5432/postgres"
+url = "postgresql+psycopg://postgres:postgres@postgres:5432/app"
 
 [access_token]
 crypto_key = "YlPGYA-WnyYW8Cd0bFZWPeZjPjfXhrD9P7ciCprYmmc="
