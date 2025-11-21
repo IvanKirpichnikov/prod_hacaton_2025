@@ -21,6 +21,8 @@ from template_project.web_api.configuration import (
     AccessTokenConfiguration,
     Configuration,
     DatabaseConfiguration,
+    FirebaseConfiguration,
+    S3Config,
     ServerConfiguration,
     YandexOAuthConfiguration,
 )
@@ -88,6 +90,9 @@ def make_ioc(configuration: Configuration) -> AsyncContainer:
             DatabaseConfiguration: configuration.database,
             AccessTokenConfiguration: configuration.access_token,
             YandexOAuthConfiguration: configuration.yandex_oauth,
+            FirebaseConfiguration: configuration.firebase,
+            Configuration: configuration,
+            S3Config: configuration.s3,
         },
     )
 

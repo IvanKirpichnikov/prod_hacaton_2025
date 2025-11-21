@@ -6,6 +6,7 @@ from template_project.web_api.configuration import (
     Configuration,
     DatabaseConfiguration,
     FirebaseConfiguration,
+    S3Config,
     ServerConfiguration,
     YandexOAuthConfiguration,
 )
@@ -17,6 +18,7 @@ from template_project.web_api.ioc.idp import IdPProvider
 from template_project.web_api.ioc.interactor import InteractorProvider
 from template_project.web_api.ioc.notifications import NotificationServiceProvider
 from template_project.web_api.ioc.oauth import OAuthClientProvider
+from template_project.web_api.ioc.storage import StorageProvider
 
 
 def make_ioc(configuration: Configuration) -> AsyncContainer:
@@ -30,6 +32,7 @@ def make_ioc(configuration: Configuration) -> AsyncContainer:
         CryptographerProvider(),
         OAuthClientProvider(),
         NotificationServiceProvider(),
+        StorageProvider(),
         validation_settings=STRICT_VALIDATION,
         context={
             ServerConfiguration: configuration.server,
@@ -38,5 +41,6 @@ def make_ioc(configuration: Configuration) -> AsyncContainer:
             YandexOAuthConfiguration: configuration.yandex_oauth,
             FirebaseConfiguration: configuration.firebase,
             Configuration: configuration,
+            S3Config: configuration.s3,
         },
     )
