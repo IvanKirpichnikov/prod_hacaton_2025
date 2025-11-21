@@ -18,6 +18,7 @@ dependencies = [
     "aioboto3==15.5.0",
     "prometheus-fastapi-instrumentator>=7.1.0",
     "python-multipart>=0.0.20",
+    "pydantic[email]>=2.12.4",
 ]
 
 [dependency-groups]
