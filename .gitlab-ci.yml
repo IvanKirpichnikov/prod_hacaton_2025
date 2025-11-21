@@ -190,6 +190,7 @@ ansible-initvm:
   variables:
     ANSIBLE_HOST_KEY_CHECKING: false
   before_script:
+    - apk add openssl
     - echo $ENV_PRIVATE_KEY_BASE64 | base64 -d > /id.pem
     - chmod 0600 /id.pem
     - mv "$INVENTORY_ALPHA_VM" ./infrastructure/iac/ansible/inventory/host_vars/alpha.yaml
@@ -243,8 +244,9 @@ test:
     COMPOSE_PROFILES: |
       --profile migrations
       --profile tests
+    PODMAN_IGNORE_CGROUPSV1_WARNING: True
   script:
-    - apk add --no-cache podman podman-compose
+    - dnf -y install podman podman-compose
     - export PROFILES="$(printf '%s ' $COMPOSE_PROFILES)"
     - cp "$TEST_STAGE_FIREBASE_CONF" ./infrastructure/configs/backend/firebase.json
     - |
@@ -253,12 +255,12 @@ test:
           podman-compose -f compose.yaml $PROFILES logs -f 2>&1
           sleep 1
         done
-      ) | tee -a compose.log &
+      ) | grep "Error: no container" -v | tee -a compose.log &
     - LOGS_PID=$!
     - |
       REGISTRY_PREFIX=$CI_REGISTRY_IMAGE IMAGE_TAG=$CI_COMMIT_SHA \
       podman-compose -f compose.yaml -f compose.prod.yaml \
-      $PROFILES up -d 2>&1 | tee compose.log
+      $PROFILES up -d --no-build --pull 2>&1 | tee compose.log
       - |
       TEST_CONTAINER_ID=$(
         podman-compose ps --all --format json \
