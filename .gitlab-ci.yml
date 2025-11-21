@@ -144,6 +144,8 @@ cache:
   script:
     - |
       set -euo pipefail
+
+      buildah pull $IMAGE_NAME:$CI_COMMIT_SHA
       
       if [ -n "${CI_COMMIT_TAG:-}" ]; then
         buildah tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:$CI_COMMIT_TAG
