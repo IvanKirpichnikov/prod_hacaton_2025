@@ -34,8 +34,8 @@ from template_project.web_api.ioc.idp import IdPProvider
 from template_project.web_api.ioc.interactor import InteractorProvider
 from template_project.web_api.ioc.notifications import NotificationServiceProvider
 from template_project.web_api.ioc.oauth import OAuthClientProvider
-from tests.web_api.test_api_gateway import TestApiGateway
 from template_project.web_api.ioc.storage import StorageProvider
+from tests.web_api.test_api_gateway import TestApiGateway
 
 
 class DatabaseClearer:

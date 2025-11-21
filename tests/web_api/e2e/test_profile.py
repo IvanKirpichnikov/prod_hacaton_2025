@@ -1,6 +1,6 @@
 from typing import Final
 
-from dirty_equals import IsDict, IsPartialDict
+from dirty_equals import IsPartialDict
 from dishka import FromDishka
 
 from tests.web_api.helpers import is_forbidden_response, is_success_response
