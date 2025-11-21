@@ -160,7 +160,7 @@ services:
       - path: ./infrastructure/configs/postgres/.env
         required: false
     healthcheck:
-      test: [ "CMD", "pg_isready", "-U", "postgres", "--dbname=postgres" ]
+      test: [ "CMD", "pg_isready", "-U", "postgres", "--dbname=app" ]
       interval: 5s
       timeout: 4s
       start_period: 5s
@@ -261,6 +261,7 @@ services:
         source: redis_data
         target: /data
 
+
 networks:
   default:
     driver: bridge
@@ -270,6 +271,7 @@ networks:
     enable_ipv6: true
     internal: false
     external: false
+
 
 volumes:
   postgres_data:
