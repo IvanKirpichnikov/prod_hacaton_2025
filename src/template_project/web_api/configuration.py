@@ -21,6 +21,14 @@ class DatabaseConfiguration:
 
 
 @to_configuration
+class S3Config:
+    bucket_name: str
+    endpoint_url: str
+    access_key: str
+    secret_key: str
+
+
+@to_configuration
 class AccessTokenConfiguration:
     crypto_key: str
     expires_in: timedelta
@@ -57,6 +65,7 @@ class FirebaseConfiguration:
 
 @to_configuration
 class Configuration:
+    s3: S3Config
     server: ServerConfiguration
     database: DatabaseConfiguration
     access_token: AccessTokenConfiguration

@@ -16,3 +16,9 @@ client_secret = "..."
 
 [firebase]
 certificate_path = "firebase.json"
+
+[s3]
+bucket_name = ""
+endpoint_url = ""
+access_key = ""
+secret_key = ""
