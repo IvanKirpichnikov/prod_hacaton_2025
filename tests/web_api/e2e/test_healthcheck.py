@@ -12,8 +12,6 @@ async def test_healthcheck(
 ) -> None:
     response = await http_client.get("/healthcheck")
     assert is_success_response(response)
-    assert response.json() == IsDict(
-        {
-            "ok": True,
-        }
-    )
+    assert response.json() == IsDict({
+        "ok": True,
+    })
