@@ -5,6 +5,7 @@ import os
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from http import HTTPStatus
 from pathlib import Path
 from typing import Final
 
@@ -12,11 +13,12 @@ import firebase_admin  # type: ignore[import-untyped]
 import uvicorn
 from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from firebase_admin import credentials
 from prometheus_fastapi_instrumentator import Instrumentator
 
+from template_project.application.auth_identity.errors import AuthError
 from template_project.web_api.configuration import Configuration, load_configuration
 from template_project.web_api.ioc.make import make_ioc
 from template_project.web_api.routes import auth, healthcheck, notification, profile, resume, storage
@@ -51,6 +53,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await app.state.dishka_container.close()
 
 
+async def auth_error_exception_handler(
+    request: Request,
+    exception: AuthError,
+) -> Response:
+    return Response(status_code=HTTPStatus.UNAUTHORIZED, content="Authentication failed")
+
+
 def make_asgi_application(
     ioc: AsyncContainer,
 ) -> FastAPI:
@@ -69,6 +78,7 @@ def make_asgi_application(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_exception_handler(AuthError, auth_error_exception_handler)  # type: ignore[arg-type]
     app.include_router(auth.router)
     app.include_router(healthcheck.router)
     app.include_router(profile.router)
@@ -82,13 +92,7 @@ def make_asgi_application(
     return app
 
 
-async def _main(
-    configuration_path: Path,
-) -> None:
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("httpcore").setLevel(logging.WARNING)
-
-    configuration = load_configuration(configuration_path)
+def make_server(configuration: Configuration) -> uvicorn.Server:
     ioc = make_ioc(configuration)
     asgi_application = make_asgi_application(ioc)
 
@@ -99,7 +103,17 @@ async def _main(
         log_config=LOG_CONFIG,
         access_log=configuration.server.access_log,
     )
-    server = uvicorn.Server(config)
+    return uvicorn.Server(config)
+
+
+async def run_server(
+    configuration_path: Path,
+) -> None:
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+
+    configuration = load_configuration(configuration_path)
+    server = make_server(configuration)
     await server.serve()
 
 
@@ -118,7 +132,7 @@ def main() -> None:
             "pass the path to the config or specify it in the environment variables `CONFIGURATION_PATH`",
         )
 
-    asyncio.run(_main(Path(configuration_path)))
+    asyncio.run(run_server(Path(configuration_path)))
 
 
 if __name__ == "__main__":

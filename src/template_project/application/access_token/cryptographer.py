@@ -12,5 +12,5 @@ class AccessTokenCryptographer(Protocol):
         raise NotImplementedError
 
     @abstractmethod
-    def decrypto(self, raw_access_token: RawAccessToken) -> AccessTokenId:
+    def decrypto(self, raw_access_token: RawAccessToken) -> AccessTokenId | None:
         raise NotImplementedError

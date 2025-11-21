@@ -1,39 +1,35 @@
 from decimal import Decimal
-from enum import StrEnum
+from http import HTTPStatus
 from typing import Annotated
 
+from dishka import FromDishka
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
+
+from template_project.application.common.enums import ExperienceType
+from template_project.application.resume.entity import ResumeId
+from template_project.application.resume.errors import ResumeDoesBelongUserError, ResumeNotFoundError
+from template_project.application.resume.interactors.add import AddResumeInteractor
+from template_project.application.resume.interactors.get import GetResumeInteractor
 
 security = HTTPBearer()
 router = APIRouter(route_class=DishkaRoute, tags=["Resume"], dependencies=[Depends(security)])
 
 
-class ExperienceTypeEnum(StrEnum):
-    NO_EXPERIENCE = "noExperience"
-    BETWEEN_1_AND_3 = "between1And3"
-    BETWEEN_3_AND_6 = "between3And6"
-    MORE_THAN_6 = "moreThan6"
-
-
 class CreateResumeRequest(BaseModel):
-    position: str = Field(..., min_length=1, max_length=200, description="Job position", examples=["Python Developer"])
+    position: str = Field(min_length=1, max_length=200, description="Job position", examples=["Python Developer"])
     about_me: str = Field(
-        ..., min_length=1, max_length=2000, description="About me section", examples=["Experienced Python developer"]
+        min_length=1,
+        max_length=2000,
+        description="About me section",
+        examples=["Experienced Python developer"],
     )
     key_skills: list[str] = Field(
-        ..., min_length=1, description="List of key skills", examples=[["Python", "FastAPI", "PostgreSQL"]]
+        min_length=1, description="List of key skills", examples=[["Python", "FastAPI", "PostgreSQL"]]
     )
-    experience_type: ExperienceTypeEnum = Field(
-        ..., description="Experience type", examples=[ExperienceTypeEnum.BETWEEN_3_AND_6]
-    )
-    parent_resume_id: str | None = Field(
-        None,
-        description="ID of parent resume (for creating resume from existing one)",
-        examples=["01234567-89ab-cdef-0123-456789abcdef"],
-    )
+    experience_type: ExperienceType = Field(description="Experience type", examples=[ExperienceType.BETWEEN_3_AND_6])
 
     model_config = {
         "json_schema_extra": {
@@ -42,24 +38,21 @@ class CreateResumeRequest(BaseModel):
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
                 "experience_type": "between3And6",
-                "parent_resume_id": None,
             }
         }
     }
 
 
 class CreateResumeResponse(BaseModel):
-    resume_id: str = Field(..., description="Created resume ID")
+    resume_id: ResumeId = Field(description="Created resume ID")
 
     model_config = {"json_schema_extra": {"example": {"resume_id": "01234567-89ab-cdef-0123-456789abcdef"}}}
 
 
 class SalaryPrediction(BaseModel):
-    from_salary: Decimal = Field(..., description="Minimum predicted salary", examples=[Decimal(100000)])
-    to_salary: Decimal = Field(..., description="Maximum predicted salary", examples=[Decimal(150000)])
-    recommended_skills: list[str] = Field(
-        ..., description="Recommended skills to add", examples=[["Kubernetes", "Redis"]]
-    )
+    from_salary: Decimal = Field(description="Minimum predicted salary", examples=[Decimal(100000)])
+    to_salary: Decimal = Field(description="Maximum predicted salary", examples=[Decimal(150000)])
+    recommended_skills: list[str] = Field(description="Recommended skills to add", examples=[["Kubernetes", "Redis"]])
 
     model_config = {
         "json_schema_extra": {
@@ -73,10 +66,10 @@ class SalaryPrediction(BaseModel):
 
 
 class ResumeResponse(BaseModel):
-    position: str = Field(..., description="Job position")
-    about_me: str = Field(..., description="About me section")
-    key_skills: list[str] = Field(..., description="List of key skills")
-    experience_type: ExperienceTypeEnum = Field(..., description="Experience type")
+    position: str = Field(description="Job position")
+    about_me: str = Field(description="About me section")
+    key_skills: list[str] = Field(description="List of key skills")
+    experience_type: ExperienceType = Field(description="Experience type")
     prediction: SalaryPrediction | None = Field(None, description="Salary prediction (can be null)")
 
     model_config = {
@@ -97,10 +90,10 @@ class ResumeResponse(BaseModel):
 
 
 class ResumeListItem(BaseModel):
-    position: str = Field(..., description="Job position")
-    about_me: str = Field(..., description="About me section")
-    key_skills: list[str] = Field(..., description="List of key skills")
-    experience_type: ExperienceTypeEnum = Field(..., description="Experience type")
+    position: str = Field(description="Job position")
+    about_me: str = Field(description="About me section")
+    key_skills: list[str] = Field(description="List of key skills")
+    experience_type: ExperienceType = Field(description="Experience type")
 
     model_config = {
         "json_schema_extra": {
@@ -115,12 +108,12 @@ class ResumeListItem(BaseModel):
 
 
 class GetResumeListRequest(BaseModel):
-    limit: int = Field(..., ge=1, le=100, description="Number of resumes to return", examples=[10])
-    offset: int = Field(..., ge=0, description="Number of resumes to skip", examples=[0])
+    limit: int = Field(ge=1, le=100, description="Number of resumes to return", examples=[10])
+    offset: int = Field(ge=0, description="Number of resumes to skip", examples=[0])
 
 
 class GetResumeListResponse(BaseModel):
-    resumes: list[ResumeListItem] = Field(..., description="List of resumes")
+    resumes: list[ResumeListItem] = Field(description="List of resumes")
 
     model_config = {
         "json_schema_extra": {
@@ -139,12 +132,12 @@ class GetResumeListResponse(BaseModel):
 
 
 class GetResumeHistoryRequest(BaseModel):
-    limit: int = Field(..., ge=1, le=100, description="Number of resumes to return", examples=[10])
-    offset: int = Field(..., ge=0, description="Number of resumes to skip", examples=[0])
+    limit: int = Field(ge=1, le=100, description="Number of resumes to return", examples=[10])
+    offset: int = Field(ge=0, description="Number of resumes to skip", examples=[0])
 
 
 class GetResumeHistoryResponse(BaseModel):
-    resumes: list[ResumeListItem] = Field(..., description="List of resume history items")
+    resumes: list[ResumeListItem] = Field(description="List of resume history items")
 
     model_config = {
         "json_schema_extra": {
@@ -173,9 +166,17 @@ class GetResumeHistoryResponse(BaseModel):
 )
 async def create_resume(
     request: CreateResumeRequest,
+    interactor: FromDishka[AddResumeInteractor],
 ) -> CreateResumeResponse:
-    # TODO: Implement resume creation
-    raise NotImplementedError
+    interactor_response = await interactor.execute(
+        position=request.position,
+        about_me=request.about_me,
+        key_skills=request.key_skills,
+        experience_type=request.experience_type,
+    )
+    return CreateResumeResponse(
+        resume_id=interactor_response,
+    )
 
 
 @router.get(
@@ -186,13 +187,39 @@ async def create_resume(
         200: {"description": "Resume retrieved successfully", "model": ResumeResponse},
         401: {"description": "Unauthorized - invalid or missing token"},
         404: {"description": "Resume not found"},
+        403: {"descriptipn": "The resume does not belong to you"},
     },
 )
 async def get_resume(
-    resume_id: str,
+    resume_id: ResumeId,
+    interactor: FromDishka[GetResumeInteractor],
 ) -> ResumeResponse:
-    # TODO: Implement resume retrieval
-    raise NotImplementedError
+    try:
+        interactor_response = await interactor.execute(resume_id)
+    except ResumeNotFoundError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail="Resume not found",
+        ) from error
+    except ResumeDoesBelongUserError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail="The resume does not belong to you",
+        ) from error
+
+    return ResumeResponse(
+        position=interactor_response.position,
+        about_me=interactor_response.about_me,
+        key_skills=interactor_response.key_skills,
+        experience_type=interactor_response.experience_type,
+        prediction=SalaryPrediction(
+            from_salary=interactor_response.prediction.from_salary,
+            to_salary=interactor_response.prediction.to_salary,
+            recommended_skills=interactor_response.prediction.recommended_skills,
+        )
+        if interactor_response.prediction is not None
+        else None,
+    )
 
 
 @router.get(
@@ -222,8 +249,8 @@ class PatchResumeRequest(BaseModel):
     key_skills: list[str] | None = Field(
         None, min_length=1, description="List of key skills", examples=[["Python", "FastAPI", "PostgreSQL"]]
     )
-    experience_type: ExperienceTypeEnum | None = Field(
-        None, description="Experience type", examples=[ExperienceTypeEnum.BETWEEN_3_AND_6]
+    experience_type: ExperienceType | None = Field(
+        None, description="Experience type", examples=[ExperienceType.BETWEEN_3_AND_6]
     )
 
     model_config = {
@@ -239,10 +266,10 @@ class PatchResumeRequest(BaseModel):
 
 
 class PatchResumeResponse(BaseModel):
-    position: str = Field(..., description="Job position")
-    about_me: str = Field(..., description="About me section")
-    key_skills: list[str] = Field(..., description="List of key skills")
-    experience_type: ExperienceTypeEnum = Field(..., description="Experience type")
+    position: str = Field(description="Job position")
+    about_me: str = Field(description="About me section")
+    key_skills: list[str] = Field(description="List of key skills")
+    experience_type: ExperienceType = Field(description="Experience type")
 
     model_config = {
         "json_schema_extra": {

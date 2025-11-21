@@ -1,7 +1,7 @@
 from typing import override
 from uuid import UUID
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 from template_project.application.access_token.cryptographer import AccessTokenCryptographer
 from template_project.application.access_token.entity import AccessTokenId
@@ -20,9 +20,12 @@ class FernetAccessTokenCryptographer(AccessTokenCryptographer):
         ).decode("utf-8")
 
     @override
-    def decrypto(self, raw_access_token: RawAccessToken) -> AccessTokenId:
-        return AccessTokenId(
-            UUID(
-                self._fernet.decrypt(raw_access_token).decode("utf-8"),
-            ),
-        )
+    def decrypto(self, raw_access_token: RawAccessToken) -> AccessTokenId | None:
+        try:
+            return AccessTokenId(
+                UUID(
+                    self._fernet.decrypt(raw_access_token).decode("utf-8"),
+                ),
+            )
+        except InvalidToken:
+            return None

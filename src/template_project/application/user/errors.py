@@ -1,5 +1,6 @@
 from typing import override
 
+from template_project.application.auth_identity.errors import AuthError
 from template_project.application.common.errors import ApplicationError, to_error
 
 
@@ -13,5 +14,5 @@ class UserWithEmailAlreadyExistsError(ApplicationError):
 
 
 @to_error
-class UserUnauthorizedError(ApplicationError):
+class UserUnauthorizedError(AuthError):
     pass
