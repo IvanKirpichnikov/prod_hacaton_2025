@@ -77,7 +77,7 @@
         test_command: uptime
       when: reboot_required_file.stat.exists
       register: reboot_result
-      async: 600
+      async: 0
       poll: 0
       tags: system
 
