@@ -81,6 +81,7 @@ enable_error_code = [
 [[tool.mypy.overrides]]
 module = ["aioboto3.*", "aiobotocore.*"]
 follow_untyped_imports = true
+ignore_missing_imports = true
 
 [tool.ruff]
 fix = true
