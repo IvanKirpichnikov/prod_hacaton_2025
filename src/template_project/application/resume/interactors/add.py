@@ -26,6 +26,7 @@ class AddResumeInteractor:
             key_skills=key_skills,
             experience_type=experience_type,
             down_resume_id=None,
+            up_resume_id=None,
         )
 
         # TODO: тут надо сделать запуск фоновой таски для вычитывания подходящей вакансии

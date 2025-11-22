@@ -14,6 +14,7 @@ from template_project.application.resume.errors import ResumeDoesBelongUserError
 from template_project.application.resume.interactors.add import AddResumeInteractor
 from template_project.application.resume.interactors.edit import EditResumeInteractor
 from template_project.application.resume.interactors.get import (
+    GetResumeHistoryInteractor,
     GetResumeInteractor,
     GetResumeListInteractor,
 )
@@ -188,7 +189,7 @@ async def create_resume(
 @router.get(
     "/resume/list",
     summary="Get resume list",
-    description="Get paginated list of resumes",
+    description="Get paginated list of latest resumes (without up_resume_id)",
     responses={
         200: {"description": "Resume list retrieved successfully", "model": GetResumeListResponse},
         401: {"description": "Unauthorized - invalid or missing token"},
@@ -199,7 +200,19 @@ async def get_resume_list(
     offset: Annotated[int, Query(ge=0)],
     interactor: FromDishka[GetResumeListInteractor],
 ) -> GetResumeListResponse:
-    raise NotImplementedError
+    interactor_response = await interactor.execute(limit=limit, offset=offset)
+    return GetResumeListResponse(
+        resumes=[
+            ResumeListItem(
+                id=r.id,
+                position=r.position,
+                about_me=r.about_me,
+                key_skills=r.key_skills,
+                experience_type=r.experience_type,
+            )
+            for r in interactor_response
+        ]
+    )
 
 
 @router.get(
@@ -294,20 +307,43 @@ class PatchResumeResponse(BaseModel):
 @router.get(
     "/resume/{resume_id}/history",
     summary="Get resume history",
-    description="Get paginated history of resume changes",
+    description="Get all versions of a resume by following down_resume_id chain",
     responses={
         200: {"description": "Resume history retrieved successfully", "model": GetResumeHistoryResponse},
         401: {"description": "Unauthorized - invalid or missing token"},
         404: {"description": "Resume not found"},
+        403: {"description": "The resume does not belong to you"},
     },
 )
 async def get_resume_history(
-    resume_id: str,
-    limit: Annotated[int, Query(ge=1, le=100, description="Number of history items to return", examples=[10])],
-    offset: Annotated[int, Query(ge=0, description="Number of history items to skip", examples=[0])],
+    resume_id: ResumeId,
+    interactor: FromDishka[GetResumeHistoryInteractor],
 ) -> GetResumeHistoryResponse:
-    # TODO: Implement resume history retrieval
-    raise NotImplementedError
+    try:
+        interactor_response = await interactor.execute(resume_id)
+    except ResumeNotFoundError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail="Resume not found",
+        ) from error
+    except ResumeDoesBelongUserError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail="The resume does not belong to you",
+        ) from error
+
+    return GetResumeHistoryResponse(
+        resumes=[
+            ResumeListItem(
+                id=r.id,
+                position=r.position,
+                about_me=r.about_me,
+                key_skills=r.key_skills,
+                experience_type=r.experience_type,
+            )
+            for r in interactor_response
+        ]
+    )
 
 
 @router.patch(

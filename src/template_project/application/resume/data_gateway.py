@@ -24,6 +24,14 @@ class ResumeDataGateway(Protocol):
     async def list_by_user_id(self, user_id: UserId, limit: int, offset: int) -> Sequence[Resume]:
         raise NotImplementedError
 
+    @abstractmethod
+    async def list_latest_by_user_id(self, user_id: UserId, limit: int, offset: int) -> Sequence[Resume]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_history(self, resume_id: ResumeId) -> Sequence[Resume]:
+        raise NotImplementedError
+
 
 class ResumePredictionDataGateway(Protocol):
     @abstractmethod

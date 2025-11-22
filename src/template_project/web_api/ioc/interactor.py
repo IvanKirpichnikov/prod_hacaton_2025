@@ -8,7 +8,11 @@ from template_project.application.notification_device.interactors.register_devic
 from template_project.application.notification_device.interactors.send_notification import NotificationInteractor
 from template_project.application.resume.interactors.add import AddResumeInteractor
 from template_project.application.resume.interactors.edit import EditResumeInteractor
-from template_project.application.resume.interactors.get import GetResumeInteractor
+from template_project.application.resume.interactors.get import (
+    GetResumeHistoryInteractor,
+    GetResumeInteractor,
+    GetResumeListInteractor,
+)
 from template_project.application.user.profile.interactors.get_profile import GetProfileInteractor
 from template_project.application.user.profile.interactors.patch_profile import PatchProfileInteractor
 
@@ -24,6 +28,8 @@ class InteractorProvider(Provider):
         NotificationInteractor,
         RegisterNotificationDeviceInteractor,
         GetResumeInteractor,
+        GetResumeListInteractor,
+        GetResumeHistoryInteractor,
         AddResumeInteractor,
         EditResumeInteractor,
     )
