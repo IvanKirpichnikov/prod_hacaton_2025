@@ -253,9 +253,8 @@ test:
     COMPOSE_PROFILES: |
       --profile migrations
       --profile tests
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - export PROFILES="$(printf '%s ' $COMPOSE_PROFILES)"
     - cp "$TEST_STAGE_FIREBASE_CONF" ./infrastructure/configs/backend/firebase.json
 
@@ -384,6 +383,13 @@ webhook-backend-deploy:
   dependencies:
     - build-runtime
     - sast-image-runtime
+
+ml-deploy:
+  stage: deploy
+  tags:
+    - self-hosted
+  script:
+    ls -l
 
 workflow:
   rules:
