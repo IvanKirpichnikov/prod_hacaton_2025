@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from template_project.adapters.data_gateways.tables import resume_prediction_table, resume_table
 from template_project.application.resume.data_gateway import ResumeDataGateway, ResumePredictionDataGateway
-from template_project.application.resume.entity import Resume, ResumeEmbeddingId, ResumeId, ResumePrediction
+from template_project.application.resume.entity import Resume, ResumeId, ResumePrediction
 from template_project.application.resume.errors import ResumeNotFoundError
 from template_project.application.user.entity import UserId
 
@@ -14,10 +14,6 @@ from template_project.application.user.entity import UserId
 class DefaultResumeDataGateway(ResumeDataGateway):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
-
-    @override
-    async def get_suitable_resumes(self, embedding_id: ResumeEmbeddingId) -> Sequence[Resume]:
-        raise NotImplementedError
 
     @override
     async def load(self, resume_id: ResumeId) -> Resume:

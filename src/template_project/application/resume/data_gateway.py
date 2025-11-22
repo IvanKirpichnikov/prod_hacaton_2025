@@ -4,7 +4,6 @@ from typing import Protocol
 
 from template_project.application.resume.entity import (
     Resume,
-    ResumeEmbeddingId,
     ResumeId,
     ResumePrediction,
 )
@@ -12,10 +11,6 @@ from template_project.application.user.entity import UserId
 
 
 class ResumeDataGateway(Protocol):
-    @abstractmethod
-    async def get_suitable_resumes(self, embedding_id: ResumeEmbeddingId) -> Sequence[Resume]:
-        raise NotImplementedError
-
     @abstractmethod
     async def load(self, resume_id: ResumeId) -> Resume:
         raise NotImplementedError

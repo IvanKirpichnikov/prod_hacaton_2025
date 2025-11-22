@@ -15,7 +15,7 @@ class KeySkillsDataGateway:
     async def query(self, query: str) -> Sequence[str]:
         statement = (
             select(key_skills_table.c.name)
-            .where(key_skills_table.c.name.ilike(f"{query}%"))
+            .where(key_skills_table.c.name.ilike(f"%{query}%"))
             .order_by(key_skills_table.c.name)
             .limit(30)
         )

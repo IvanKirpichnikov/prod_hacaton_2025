@@ -2,14 +2,13 @@ from decimal import Decimal
 
 from dishka import FromDishka
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, status
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from template_project.application.resume.entity import ResumeId
 from template_project.ml.interactors.predict_salary import (
     PredictSalaryInteractor,
     PredictSalaryRequest,
-    PredictSalaryResponse,
     VacancyInput,
 )
 
@@ -120,4 +119,3 @@ async def predict_salary(
         salary_to=response.salary_to,
         recommended_skills=response.recommended_skills,
     )
-
