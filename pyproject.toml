@@ -58,6 +58,7 @@ dev = [
 
 [project.scripts]
 web_api_cli = "template_project.web_api.entry_point:main"
+ml_api_cli = "template_project.ml.entry_point:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
