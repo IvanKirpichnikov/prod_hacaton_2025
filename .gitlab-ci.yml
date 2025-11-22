@@ -6,6 +6,9 @@ stages:
   - tag
   - deploy
 
+default:
+  retry: 2
+
 variables:
   BASE_IMAGE_NAME: $CI_REGISTRY_IMAGE
   TRIVY_CACHE_DIR: .cache/trivy
@@ -18,6 +21,8 @@ variables:
   UV_CACHE_DIR: .cache/uv
   BUILDAH_ISOLATION: oci
   STORAGE_DRIVER: vfs
+  DOCKER_HOST: "tcp://docker:2375"
+  DOCKER_TLS_CERTDIR: ""
 
 cache:
   key: "${CI_COMMIT_REF_SLUG}"
@@ -26,6 +31,13 @@ cache:
     - $UV_CACHE_DIR
     - $UV_PROJECT_ENVIRONMENT
   policy: pull-push
+
+.docker-job: &docker-job
+  image: docker:28.5
+  services:
+    - docker:28.5-dind
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
 
 .buildah-job: &buildah-job
   image: quay.io/containers/buildah:latest
@@ -223,13 +235,13 @@ build-migrations:
     CONTAINERFILE: Containerfile
     BUILDTARGET: migrations
 
-# build-ml:
-#   <<: *build-config
-#   when: manual
-#   variables:
-#     IMAGE_NAME: $BASE_IMAGE_NAME/ml
-#     CONTAINERFILE: Containerfile
-#     BUILDTARGET: ml
+build-ml:
+  <<: *build-config
+  when: manual
+  variables:
+    IMAGE_NAME: $BASE_IMAGE_NAME/ml
+    CONTAINERFILE: Containerfile
+    BUILDTARGET: ml
 
 lint:
   <<: *uv-job
@@ -246,19 +258,18 @@ lint:
     - if: $CI_COMMIT_TAG
 
 test:
+  <<: *docker-job
   stage: test
   tags:
-    - self-hosted
+    - beta
   variables:
     COMPOSE_PROFILES: |
       --profile migrations
       --profile tests
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    - apk add --no-cache docker-compose
     - export PROFILES="$(printf '%s ' $COMPOSE_PROFILES)"
     - cp "$TEST_STAGE_FIREBASE_CONF" ./infrastructure/configs/backend/firebase.json
-
     - |
       (
         while true; do
@@ -267,24 +278,23 @@ test:
         done
       ) | tee -a compose.log &
     - LOGS_PID=$!
-
     - |
       REGISTRY_PREFIX=$CI_REGISTRY_IMAGE IMAGE_TAG=$CI_COMMIT_SHA \
       docker compose -f compose.yaml -f compose.prod.yaml \
       $PROFILES up -d --quiet-pull --quiet-build 2>&1 | tee compose.log
-
     - |
       TEST_CONTAINER_ID=$(docker compose -f compose.yaml $PROFILES ps -q tests -a)
-      timeout 600 docker wait "$TEST_CONTAINER_ID"
-      TEST_EXIT_CODE=$(docker inspect --format "{{.State.ExitCode}}" "$TEST_CONTAINER_ID")
+      timeout 600 docker wait $TEST_CONTAINER_ID
+      TEST_EXIT_CODE=$(docker inspect --format "{{.State.ExitCode}}" $TEST_CONTAINER_ID)
 
-      if [ "$TEST_EXIT_CODE" -eq 0 ]; then
+      if [ $TEST_EXIT_CODE -eq 0 ]; then
         echo "Tests passed."
       else
         echo "Tests failed with exit code $TEST_EXIT_CODE."
         exit 1
       fi
-    - docker compose -f compose.yaml $PROFILES down
+    - |
+      docker compose -f compose.yaml $PROFILES down
     - cat .cov/coverage.txt
   artifacts:
     paths:
@@ -334,7 +344,6 @@ sast-image-migrations:
 
 # sast-image-ml:
 #   <<: *trivy-image-scan
-#   when: manual
 #   variables:
 #     IMAGE_NAME: $BASE_IMAGE_NAME/ml
 #     IMAGE_TYPE: ml
@@ -356,11 +365,10 @@ tag-migrations:
   variables:
     IMAGE_NAME: $BASE_IMAGE_NAME/backend-migrations
 
-# tag-ml:
-#   <<: *tag-config
-#   when: manual
-#   variables:
-#     IMAGE_NAME: $BASE_IMAGE_NAME/ml
+tag-ml:
+  <<: *tag-config
+  variables:
+    IMAGE_NAME: $BASE_IMAGE_NAME/ml
 
 webhook-migrations-deploy:
   <<: *webhook-config
@@ -384,6 +392,16 @@ webhook-backend-deploy:
   dependencies:
     - build-runtime
     - sast-image-runtime
+
+webhook-ml-deploy:
+  <<: *webhook-config
+  stage: deploy
+  variables:
+    WEBHOOK_URL: $WEBHOOK_URL_ML
+  resource_group: staging
+  dependencies:
+    - build-ml
+    # - sast-image-ml
 
 workflow:
   rules:
