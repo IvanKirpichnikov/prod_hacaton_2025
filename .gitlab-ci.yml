@@ -388,7 +388,8 @@ ml-deploy:
   stage: deploy
   tags:
     - self-hosted
-  
+  script:
+    ls -l
 
 workflow:
   rules:
