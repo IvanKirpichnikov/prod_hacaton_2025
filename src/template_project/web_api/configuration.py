@@ -29,6 +29,11 @@ class S3Config:
 
 
 @to_configuration
+class MlApiConfiguration:
+    url: str
+
+
+@to_configuration
 class AccessTokenConfiguration:
     crypto_key: str
     expires_in: timedelta
@@ -71,6 +76,7 @@ class Configuration:
     access_token: AccessTokenConfiguration
     yandex_oauth: YandexOAuthConfiguration
     firebase: FirebaseConfiguration
+    ml_api: MlApiConfiguration
 
 
 retort = Retort(

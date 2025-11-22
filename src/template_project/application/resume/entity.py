@@ -80,6 +80,23 @@ class ResumePrediction(Entity[ResumePredictionId]):
     to_salary: Decimal
     recommended_skills: list[str]
 
+    @classmethod
+    def factory(
+        cls,
+        resume_id: ResumeId,
+        from_salary: Decimal,
+        to_salary: Decimal,
+        recommended_skills: list[str],
+    ) -> Self:
+        return cls(
+            id=ResumePredictionId(uuid7()),
+            created_at=datetime.now(tz=UTC),
+            resume_id=resume_id,
+            from_salary=from_salary,
+            to_salary=to_salary,
+            recommended_skills=recommended_skills,
+        )
+
 
 @to_entity
 class ResumeExperience(Entity[ResumeExperienceId]):

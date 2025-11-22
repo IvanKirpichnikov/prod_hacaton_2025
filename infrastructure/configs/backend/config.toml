@@ -22,3 +22,6 @@ bucket_name = ""
 endpoint_url = ""
 access_key = ""
 secret_key = ""
+
+[ml_api]
+url = "http://localhost:90"

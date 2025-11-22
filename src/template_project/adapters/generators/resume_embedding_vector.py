@@ -1,6 +1,6 @@
 from typing import Final, override
 
-from template_project.adapters.ml_client import MlApiGateway
+from template_project.adapters.ml_api_gateway import MlApiGateway
 from template_project.application.common.enums import ExperienceType
 from template_project.application.resume.vector_generator import ResumeEmbeddingVectorGenerator
 

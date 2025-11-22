@@ -177,8 +177,8 @@ ignore = [
     "N813",
     "S106",
     "ERA",
-    "RUF",
     "PT022",
+    "RUF"
 ]
 external = ["WPS"]
 
