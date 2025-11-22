@@ -252,6 +252,8 @@ test:
       --profile migrations
       --profile tests
     PODMAN_IGNORE_CGROUPSV1_WARNING: True
+  tags:
+    - self-hosted
   script:
     - dnf -y install podman podman-compose
     # - cp ./infrastructure/configs/podman/ci.conf /etc/containers/containers.conf
