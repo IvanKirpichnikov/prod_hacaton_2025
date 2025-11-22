@@ -18,6 +18,7 @@ class ResumePredictionResponse:
 
 @to_data_structure
 class _Response:
+    id: ResumeId
     position: str
     about_me: str
     key_skills: list[str]
@@ -53,6 +54,7 @@ class GetResumeInteractor:
             prediction = None
 
         return _Response(
+            id=resume.id,
             position=resume.position,
             about_me=resume.about_me,
             key_skills=resume.key_skills,

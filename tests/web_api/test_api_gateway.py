@@ -78,3 +78,27 @@ class TestApiGateway:
             f"/resume/{resume_id}",
             headers=make_auth_headers(access_token),
         )
+
+    async def edit_resume(
+        self,
+        access_token: str,
+        resume_id: str,
+        position: str | None = None,
+        about_me: str | None = None,
+        key_skills: list[str] | None = None,
+        experience_type: str | None = None,
+    ) -> Response:
+        return await self._client.patch(
+            f"/resume/{resume_id}",
+            json={
+                key: value
+                for key, value in {
+                    "position": position,
+                    "about_me": about_me,
+                    "key_skills": key_skills,
+                    "experience_type": experience_type,
+                }.items()
+                if value is not None
+            },
+            headers=make_auth_headers(access_token),
+        )

@@ -12,6 +12,7 @@ from template_project.application.common.enums import ExperienceType
 from template_project.application.resume.entity import ResumeId
 from template_project.application.resume.errors import ResumeDoesBelongUserError, ResumeNotFoundError
 from template_project.application.resume.interactors.add import AddResumeInteractor
+from template_project.application.resume.interactors.edit import EditResumeInteractor
 from template_project.application.resume.interactors.get import GetResumeInteractor
 
 security = HTTPBearer()
@@ -66,6 +67,7 @@ class SalaryPrediction(BaseModel):
 
 
 class ResumeResponse(BaseModel):
+    id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
@@ -90,6 +92,7 @@ class ResumeResponse(BaseModel):
 
 
 class ResumeListItem(BaseModel):
+    id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
@@ -208,6 +211,7 @@ async def get_resume(
         ) from error
 
     return ResumeResponse(
+        id=interactor_response.id,
         position=interactor_response.position,
         about_me=interactor_response.about_me,
         key_skills=interactor_response.key_skills,
@@ -266,6 +270,7 @@ class PatchResumeRequest(BaseModel):
 
 
 class PatchResumeResponse(BaseModel):
+    id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
@@ -310,11 +315,37 @@ async def get_resume_history(
         200: {"description": "Resume updated successfully", "model": PatchResumeResponse},
         401: {"description": "Unauthorized - invalid or missing token"},
         404: {"description": "Resume not found"},
+        403: {"descriptipn": "The resume does not belong to you"},
     },
 )
 async def patch_resume(
-    resume_id: str,
+    resume_id: ResumeId,
     request: PatchResumeRequest,
+    interactor: FromDishka[EditResumeInteractor],
 ) -> PatchResumeResponse:
-    # TODO: Implement resume update
-    raise NotImplementedError
+    try:
+        interactor_response = await interactor.execute(
+            resume_id=resume_id,
+            position=request.position,
+            about_me=request.about_me,
+            key_skills=request.key_skills,
+            experience_type=request.experience_type,
+        )
+    except ResumeDoesBelongUserError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.FORBIDDEN,
+            detail="The resume does not belong to you",
+        ) from error
+    except ResumeNotFoundError as error:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail="Resume not found",
+        ) from error
+
+    return PatchResumeResponse(
+        id=interactor_response.id,
+        position=interactor_response.position,
+        about_me=interactor_response.about_me,
+        key_skills=interactor_response.key_skills,
+        experience_type=interactor_response.experience_type,
+    )
