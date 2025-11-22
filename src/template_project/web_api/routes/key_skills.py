@@ -38,5 +38,6 @@ async def add_key_skill(
     unit_of_work: FromDishka[UnitOfWork],
     data_gateway: FromDishka[KeySkillsDataGateway],
 ) -> None:
+    print(request.key_skills)
     await data_gateway.add_skills(request.key_skills)
     await unit_of_work.commit()
