@@ -1,3 +1,4 @@
+import contextlib
 from collections.abc import Sequence
 
 from sqlalchemy import insert, select
@@ -25,7 +26,5 @@ class KeySkillsDataGateway:
         insert_statement = insert(key_skills_table).values(
             [{"name": _} for _ in name]
         )
-        try:
+        with contextlib.suppress(IntegrityError):
             await self._session.execute(insert_statement)
-        except IntegrityError:
-            pass
