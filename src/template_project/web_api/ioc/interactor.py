@@ -13,6 +13,7 @@ from template_project.application.resume.interactors.get import (
     GetResumeInteractor,
     GetResumeListInteractor,
 )
+from template_project.application.resume.interactors.resume_embedding import ResumeEmbeddingInteractor
 from template_project.application.user.profile.interactors.get_profile import GetProfileInteractor
 from template_project.application.user.profile.interactors.patch_profile import PatchProfileInteractor
 
@@ -32,4 +33,5 @@ class InteractorProvider(Provider):
         GetResumeHistoryInteractor,
         AddResumeInteractor,
         EditResumeInteractor,
+        ResumeEmbeddingInteractor,
     )

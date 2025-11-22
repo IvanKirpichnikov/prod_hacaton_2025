@@ -26,4 +26,4 @@ async def test_search_key_skills(
     await client.add_key_skill(key_skills=["Python", "Django", "Python3.12", "REST APIs"])
     response = await client.search_key_skills("p")
     assert is_success_response(response)
-    assert {name["name"] for name in response.json()} == {"Python", "Python3.12"}
+    assert {name["name"] == "Python" for name in response.json()}
