@@ -82,14 +82,13 @@ async def test_success_get_resume(
         resume_id=response.json()["resume_id"],
     )
     assert is_success_response(response)
-    # TODO: я не ебу, но он тут ругается
-    # assert response.json() == IsPartialDict(
-    #     position="Position",
-    #     about_me="About me",
-    #     key_skills=["i love lisp", "i love rust"],
-    #     experience_type="noExperience",
-    #     prediction=None,
-    # )
+    assert response.json() == IsPartialDict(
+        position="Position",
+        about_me="About me",
+        key_skills=["i love lisp", "i love rust"],
+        experience_type="noExperience",
+        prediction=None,
+    )
 
 
 @inject
