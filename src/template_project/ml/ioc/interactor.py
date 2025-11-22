@@ -9,4 +9,3 @@ class InteractorProvider(Provider):
     interactors = provide_all(
         PredictSalaryInteractor,
     )
-

@@ -32,8 +32,7 @@ class PredictSalaryResponse:
 class PredictSalaryInteractor:
     async def execute(self, request: PredictSalaryRequest) -> PredictSalaryResponse:
         return PredictSalaryResponse(
-            salary_from=Decimal("50000"),
-            salary_to=Decimal("80000"),
+            salary_from=Decimal(50000),
+            salary_to=Decimal(80000),
             recommended_skills=["python", "django", "postgresql"],
         )
-
