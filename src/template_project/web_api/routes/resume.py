@@ -8,11 +8,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
-from template_project.application.common.enums import ExperienceType
+from template_project.application.common.enums import EducationGrade, ExperienceType
 from template_project.application.resume.entity import ResumeId
 from template_project.application.resume.errors import ResumeDoesBelongUserError, ResumeNotFoundError
-from template_project.application.resume.interactors.add import AddResumeInteractor
-from template_project.application.resume.interactors.edit import EditResumeInteractor
+from template_project.application.resume.interactors.add import (
+    AddResumeInteractor,
+    EducationInput,
+    ExperienceInput,
+    ProjectInput,
+)
+from template_project.application.resume.interactors.edit import (
+    EditResumeInteractor,
+    EducationInput as EditEducationInput,
+    ExperienceInput as EditExperienceInput,
+    ProjectInput as EditProjectInput,
+)
 from template_project.application.resume.interactors.get import (
     GetResumeHistoryInteractor,
     GetResumeInteractor,
@@ -23,18 +33,81 @@ security = HTTPBearer()
 router = APIRouter(route_class=DishkaRoute, tags=["Resume"], dependencies=[Depends(security)])
 
 
+class ExperienceItem(BaseModel):
+    place: str = Field(min_length=1, max_length=200, description="Company or organization name", examples=["T-bank"])
+    description: str = Field(
+        min_length=1, max_length=2000, description="Job description", examples=["some description lorem ipsum"]
+    )
+    months_duration: int = Field(ge=1, description="Duration in months", examples=[12])
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "place": "T-bank",
+                "description": "some description lorem ipsum",
+                "months_duration": 12,
+            }
+        }
+    }
+
+
+class EducationItem(BaseModel):
+    place: str = Field(
+        min_length=1, max_length=200, description="Educational institution name", examples=["Central university"]
+    )
+    grade: EducationGrade = Field(description="Education grade", examples=[EducationGrade.BACHELOR])
+    specialization: str = Field(min_length=1, max_length=200, description="Field of study", examples=["IT guy"])
+    description: str | None = Field(
+        None,
+        max_length=2000,
+        description="Additional description (optional)",
+        examples=["optional field, if user want add something"],
+    )
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "place": "Central university",
+                "grade": "bachelor",
+                "specialization": "IT guy",
+                "description": "optional field, if user want add something",
+            }
+        }
+    }
+
+
+class ProjectItem(BaseModel):
+    name: str = Field(min_length=1, max_length=200, description="Project name", examples=["Rekomenci fluon"])
+    description: str = Field(
+        min_length=1, max_length=2000, description="Project description", examples=["fucking shit"]
+    )
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "name": "Rekomenci fluon",
+                "description": "fucking shit",
+            }
+        }
+    }
+
+
 class CreateResumeRequest(BaseModel):
     position: str = Field(min_length=1, max_length=200, description="Job position", examples=["Python Developer"])
     about_me: str = Field(
         min_length=1,
         max_length=2000,
         description="About me section",
-        examples=["Experienced Python developer"],
+        examples=["Experienced Python developer with 5 years of experience"],
     )
     key_skills: list[str] = Field(
         min_length=1, description="List of key skills", examples=[["Python", "FastAPI", "PostgreSQL"]]
     )
     experience_type: ExperienceType = Field(description="Experience type", examples=[ExperienceType.BETWEEN_3_AND_6])
+    location: str = Field(min_length=1, max_length=100, description="Location", examples=["Moscow"])
+    experience: list[ExperienceItem] = Field(default_factory=list, description="Work experience list")
+    education: list[EducationItem] = Field(default_factory=list, description="Education list")
+    projects: list[ProjectItem] = Field(default_factory=list, description="Projects list")
 
     model_config = {
         "json_schema_extra": {
@@ -43,6 +116,28 @@ class CreateResumeRequest(BaseModel):
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
                 "experience_type": "between3And6",
+                "location": "Moscow",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
             }
         }
     }
@@ -73,18 +168,44 @@ class SalaryPrediction(BaseModel):
 class ResumeResponse(BaseModel):
     id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
+    location: str = Field(description="Location")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
     experience_type: ExperienceType = Field(description="Experience type")
+    experience: list[ExperienceItem] = Field(description="Work experience list")
+    education: list[EducationItem] = Field(description="Education list")
+    projects: list[ProjectItem] = Field(description="Projects list")
     prediction: SalaryPrediction | None = Field(None, description="Salary prediction (can be null)")
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "position": "Python Developer",
+                "location": "Moscow",
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
                 "experience_type": "between3And6",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
                 "prediction": {
                     "from_salary": "100000",
                     "to_salary": "150000",
@@ -98,6 +219,7 @@ class ResumeResponse(BaseModel):
 class ResumeListItem(BaseModel):
     id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
+    location: str = Field(description="Location")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
     experience_type: ExperienceType = Field(description="Experience type")
@@ -106,6 +228,7 @@ class ResumeListItem(BaseModel):
         "json_schema_extra": {
             "example": {
                 "position": "Python Developer",
+                "location": "Moscow",
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL"],
                 "experience_type": "between3And6",
@@ -175,11 +298,39 @@ async def create_resume(
     request: CreateResumeRequest,
     interactor: FromDishka[AddResumeInteractor],
 ) -> CreateResumeResponse:
+    experience = (
+        [
+            ExperienceInput(place=exp.place, description=exp.description, months_duration=exp.months_duration)
+            for exp in request.experience
+        ]
+        if request.experience
+        else None
+    )
+    education = (
+        [
+            EducationInput(
+                place=edu.place, grade=edu.grade, specialization=edu.specialization, description=edu.description
+            )
+            for edu in request.education
+        ]
+        if request.education
+        else None
+    )
+    projects = (
+        [ProjectInput(name=proj.name, description=proj.description) for proj in request.projects]
+        if request.projects
+        else None
+    )
+
     interactor_response = await interactor.execute(
         position=request.position,
+        location=request.location,
         about_me=request.about_me,
         key_skills=request.key_skills,
         experience_type=request.experience_type,
+        experience=experience,
+        education=education,
+        projects=projects,
     )
     return CreateResumeResponse(
         resume_id=interactor_response,
@@ -206,6 +357,7 @@ async def get_resume_list(
             ResumeListItem(
                 id=r.id,
                 position=r.position,
+                location=r.location,
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
@@ -246,9 +398,34 @@ async def get_resume(
     return ResumeResponse(
         id=interactor_response.id,
         position=interactor_response.position,
+        location=interactor_response.location,
         about_me=interactor_response.about_me,
         key_skills=interactor_response.key_skills,
         experience_type=interactor_response.experience_type,
+        experience=[
+            ExperienceItem(
+                place=exp.place,
+                description=exp.description,
+                months_duration=exp.months_duration,
+            )
+            for exp in interactor_response.experience
+        ],
+        education=[
+            EducationItem(
+                place=edu.place,
+                grade=edu.grade,
+                specialization=edu.specialization,
+                description=edu.description,
+            )
+            for edu in interactor_response.education
+        ],
+        projects=[
+            ProjectItem(
+                name=proj.name,
+                description=proj.description,
+            )
+            for proj in interactor_response.projects
+        ],
         prediction=SalaryPrediction(
             from_salary=interactor_response.prediction.from_salary,
             to_salary=interactor_response.prediction.to_salary,
@@ -263,6 +440,7 @@ class PatchResumeRequest(BaseModel):
     position: str | None = Field(
         None, min_length=1, max_length=200, description="Job position", examples=["Python Developer"]
     )
+    location: str | None = Field(None, min_length=1, max_length=100, description="Location", examples=["Moscow"])
     about_me: str | None = Field(
         None, min_length=1, max_length=2000, description="About me section", examples=["Experienced Python developer"]
     )
@@ -272,14 +450,39 @@ class PatchResumeRequest(BaseModel):
     experience_type: ExperienceType | None = Field(
         None, description="Experience type", examples=[ExperienceType.BETWEEN_3_AND_6]
     )
+    experience: list[ExperienceItem] | None = Field(None, description="Work experience list")
+    education: list[EducationItem] | None = Field(None, description="Education list")
+    projects: list[ProjectItem] | None = Field(None, description="Projects list")
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "position": "Python Developer",
+                "location": "Moscow",
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
                 "experience_type": "between3And6",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
             }
         }
     }
@@ -288,17 +491,43 @@ class PatchResumeRequest(BaseModel):
 class PatchResumeResponse(BaseModel):
     id: ResumeId = Field(description="Resume ID")
     position: str = Field(description="Job position")
+    location: str = Field(description="Location")
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
     experience_type: ExperienceType = Field(description="Experience type")
+    experience: list[ExperienceItem] = Field(description="Work experience list")
+    education: list[EducationItem] = Field(description="Education list")
+    projects: list[ProjectItem] = Field(description="Projects list")
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "position": "Python Developer",
+                "location": "Moscow",
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"],
                 "experience_type": "between3And6",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
             }
         }
     }
@@ -337,6 +566,7 @@ async def get_resume_history(
             ResumeListItem(
                 id=r.id,
                 position=r.position,
+                location=r.location,
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
@@ -363,12 +593,40 @@ async def patch_resume(
     interactor: FromDishka[EditResumeInteractor],
 ) -> PatchResumeResponse:
     try:
+        experience = (
+            [
+                EditExperienceInput(place=exp.place, description=exp.description, months_duration=exp.months_duration)
+                for exp in request.experience
+            ]
+            if request.experience is not None
+            else None
+        )
+        education = (
+            [
+                EditEducationInput(
+                    place=edu.place, grade=edu.grade, specialization=edu.specialization, description=edu.description
+                )
+                for edu in request.education
+            ]
+            if request.education is not None
+            else None
+        )
+        projects = (
+            [EditProjectInput(name=proj.name, description=proj.description) for proj in request.projects]
+            if request.projects is not None
+            else None
+        )
+
         interactor_response = await interactor.execute(
             resume_id=resume_id,
             position=request.position,
+            location=request.location,
             about_me=request.about_me,
             key_skills=request.key_skills,
             experience_type=request.experience_type,
+            experience=experience,
+            education=education,
+            projects=projects,
         )
     except ResumeDoesBelongUserError as error:
         raise HTTPException(
@@ -384,7 +642,32 @@ async def patch_resume(
     return PatchResumeResponse(
         id=interactor_response.id,
         position=interactor_response.position,
+        location=interactor_response.location,
         about_me=interactor_response.about_me,
         key_skills=interactor_response.key_skills,
         experience_type=interactor_response.experience_type,
+        experience=[
+            ExperienceItem(
+                place=exp.place,
+                description=exp.description,
+                months_duration=exp.months_duration,
+            )
+            for exp in interactor_response.experience
+        ],
+        education=[
+            EducationItem(
+                place=edu.place,
+                grade=edu.grade,
+                specialization=edu.specialization,
+                description=edu.description,
+            )
+            for edu in interactor_response.education
+        ],
+        projects=[
+            ProjectItem(
+                name=proj.name,
+                description=proj.description,
+            )
+            for proj in interactor_response.projects
+        ],
     )

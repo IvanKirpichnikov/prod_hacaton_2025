@@ -5,7 +5,13 @@ from template_project.adapters.data_gateways.auth_identity import DefaultAuthIde
 from template_project.adapters.data_gateways.key_skills import KeySkillsDataGateway
 from template_project.adapters.data_gateways.notification_device import DefaultNotificationDeviceDataGateway
 from template_project.adapters.data_gateways.profile import DefaultProfileDataGateway
-from template_project.adapters.data_gateways.resume import DefaultResumeDataGateway, DefaultResumePredictionDataGateway
+from template_project.adapters.data_gateways.resume import (
+    DefaultResumeDataGateway,
+    DefaultResumeEducationDataGateway,
+    DefaultResumeExperienceDataGateway,
+    DefaultResumePredictionDataGateway,
+    DefaultResumeProjectDataGateway,
+)
 from template_project.adapters.data_gateways.user import DefaultUserDataGateway
 from template_project.adapters.data_gateways.vacancy import DefaultVacancyDataGateway
 from template_project.adapters.unit_of_work import DefaultUnitOfWork
@@ -25,4 +31,7 @@ class DataGatewayProvider(Provider):
         WithParents[DefaultNotificationDeviceDataGateway],
         WithParents[DefaultResumeDataGateway],
         WithParents[DefaultResumePredictionDataGateway],
+        WithParents[DefaultResumeExperienceDataGateway],
+        WithParents[DefaultResumeEducationDataGateway],
+        WithParents[DefaultResumeProjectDataGateway],
     )

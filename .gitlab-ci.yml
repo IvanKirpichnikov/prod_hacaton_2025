@@ -179,7 +179,7 @@ cache:
     policy: pull-push
   before_script:
     - apt-get update
-    - apt-get install -y --no-install-recommends ca-certificates curl just
+    - apt-get install -y --no-install-recommends ca-certificates curl just git
     - update-ca-certificates
     - curl -LsSf https://astral.sh/uv/install.sh | sh
     - export PATH="$HOME/.local/bin:$PATH"
@@ -227,7 +227,7 @@ build-ml:
   <<: *build-config
   variables:
     IMAGE_NAME: $BASE_IMAGE_NAME/ml
-    CONTAINERFILE: Containerfile.ml
+    CONTAINERFILE: Containerfile
     BUILDTARGET: ml
 
 lint:
@@ -252,6 +252,8 @@ test:
       --profile migrations
       --profile tests
     PODMAN_IGNORE_CGROUPSV1_WARNING: True
+  tags:
+    - self-hosted
   script:
     - dnf -y install podman podman-compose
     # - cp ./infrastructure/configs/podman/ci.conf /etc/containers/containers.conf
@@ -347,6 +349,14 @@ sast-image-migrations:
     IMAGE_TYPE: migrations
   dependencies:
     - build-migrations
+
+sast-image-ml:
+  <<: *trivy-image-scan
+  variables:
+    IMAGE_NAME: $BASE_IMAGE_NAME/ml
+    IMAGE_TYPE: ml
+  dependencies:
+    - build-ml
 
 tag-runtime:
   <<: *tag-config

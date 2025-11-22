@@ -33,6 +33,7 @@ async def test_success_add_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
     assert is_success_response(response)
     assert response.json() == IsDict(
@@ -54,6 +55,7 @@ async def test_unauthorized_add_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
     assert is_unauthorized_response(response)
 
@@ -75,6 +77,7 @@ async def test_success_get_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
 
     response = await test_api_gateway.get_resume(
@@ -84,9 +87,13 @@ async def test_success_get_resume(
     assert is_success_response(response)
     assert response.json() == IsPartialDict(
         position="Position",
+        location="Moscow",
         about_me="About me",
         key_skills=["i love lisp", "i love rust"],
         experience_type="noExperience",
+        experience=[],
+        education=[],
+        projects=[],
         prediction=None,
     )
 
@@ -108,6 +115,7 @@ async def test_unauthorized_get_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
 
     response = await test_api_gateway.get_resume(
@@ -152,6 +160,7 @@ async def test_success_edit_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
     resume_id = response.json()["resume_id"]
     response = await test_api_gateway.edit_resume(
@@ -161,13 +170,18 @@ async def test_success_edit_resume(
         experience_type="between1And3",
         key_skills=["i love python"],
         position="Updated Position",
+        location="St. Petersburg",
     )
     assert is_success_response(response)
     assert response.json() == IsPartialDict(
         position="Updated Position",
+        location="St. Petersburg",
         about_me="Updated about me",
         key_skills=["i love python"],
         experience_type="between1And3",
+        experience=[],
+        education=[],
+        projects=[],
     )
 
 
@@ -188,6 +202,7 @@ async def test_unauthorized_edit_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
     resume_id = response.json()["resume_id"]
     response = await test_api_gateway.edit_resume(
@@ -239,6 +254,7 @@ async def test_forbidden_edit_resume(
         experience_type="noExperience",
         key_skills=["i love lisp", "i love rust"],
         position="Position",
+        location="Moscow",
     )
 
     response_other_sign_up = await test_api_gateway.sign_up_email("f" + unique_email, DEFAULT_PASSWORD)

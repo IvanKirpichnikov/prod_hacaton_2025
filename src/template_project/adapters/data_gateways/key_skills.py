@@ -23,8 +23,6 @@ class KeySkillsDataGateway:
         return result.scalars().all()
 
     async def add_skills(self, name: list[str]) -> None:
-        insert_statement = insert(key_skills_table).values(
-            [{"name": _} for _ in name]
-        )
+        insert_statement = insert(key_skills_table).values([{"name": _} for _ in name])
         with contextlib.suppress(IntegrityError):
             await self._session.execute(insert_statement)

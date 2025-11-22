@@ -4,8 +4,11 @@ from typing import Protocol
 
 from template_project.application.resume.entity import (
     Resume,
+    ResumeEducation,
+    ResumeExperience,
     ResumeId,
     ResumePrediction,
+    ResumeProject,
 )
 from template_project.application.user.entity import UserId
 
@@ -31,4 +34,22 @@ class ResumeDataGateway(Protocol):
 class ResumePredictionDataGateway(Protocol):
     @abstractmethod
     async def load_by_resume_id(self, resume_id: ResumeId) -> ResumePrediction | None:
+        raise NotImplementedError
+
+
+class ResumeExperienceDataGateway(Protocol):
+    @abstractmethod
+    async def load_by_resume_id(self, resume_id: ResumeId) -> Sequence[ResumeExperience]:
+        raise NotImplementedError
+
+
+class ResumeEducationDataGateway(Protocol):
+    @abstractmethod
+    async def load_by_resume_id(self, resume_id: ResumeId) -> Sequence[ResumeEducation]:
+        raise NotImplementedError
+
+
+class ResumeProjectDataGateway(Protocol):
+    @abstractmethod
+    async def load_by_resume_id(self, resume_id: ResumeId) -> Sequence[ResumeProject]:
         raise NotImplementedError
