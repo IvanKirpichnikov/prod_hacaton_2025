@@ -227,7 +227,7 @@ build-ml:
   <<: *build-config
   variables:
     IMAGE_NAME: $BASE_IMAGE_NAME/ml
-    CONTAINERFILE: Containerfile.ml
+    CONTAINERFILE: Containerfile
     BUILDTARGET: ml
 
 lint:
