@@ -179,7 +179,7 @@ cache:
     policy: pull-push
   before_script:
     - apt-get update
-    - apt-get install -y --no-install-recommends ca-certificates curl just
+    - apt-get install -y --no-install-recommends ca-certificates curl just git
     - update-ca-certificates
     - curl -LsSf https://astral.sh/uv/install.sh | sh
     - export PATH="$HOME/.local/bin:$PATH"
@@ -347,6 +347,14 @@ sast-image-migrations:
     IMAGE_TYPE: migrations
   dependencies:
     - build-migrations
+
+sast-image-ml:
+  <<: *trivy-image-scan
+  variables:
+    IMAGE_NAME: $BASE_IMAGE_NAME/ml
+    IMAGE_TYPE: ml
+  dependencies:
+    - build-ml
 
 tag-runtime:
   <<: *tag-config

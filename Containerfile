@@ -21,7 +21,7 @@ RUN apt-get update && \
 
 COPY pyproject.toml uv.lock ./
 
-RUN uv sync --frozen --no-dev --no-cache --group backend
+RUN uv sync --group backend --frozen --no-cache
 
 
 # Stage 2: Runtime
