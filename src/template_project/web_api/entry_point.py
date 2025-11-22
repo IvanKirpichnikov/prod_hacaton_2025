@@ -21,7 +21,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from template_project.application.auth_identity.errors import AuthError
 from template_project.web_api.configuration import Configuration, load_configuration
 from template_project.web_api.ioc.make import make_ioc
-from template_project.web_api.routes import auth, healthcheck, notification, profile, resume, storage
+from template_project.web_api.routes import auth, healthcheck, key_skills, notification, profile, resume, storage
 
 LOG_CONFIG: Final = {
     "version": 1,
@@ -82,6 +82,7 @@ def make_asgi_application(
     app.include_router(auth.router)
     app.include_router(healthcheck.router)
     app.include_router(profile.router)
+    app.include_router(key_skills.router)
     app.include_router(notification.router)
     app.include_router(storage.router)
     app.include_router(resume.router)

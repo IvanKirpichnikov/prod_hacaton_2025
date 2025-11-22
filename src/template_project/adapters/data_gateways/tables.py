@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Integer,
     MetaData,
     Numeric,
     String,
@@ -117,6 +118,12 @@ resume_prediction_table: Final = Table(
     Column("from_salary", Numeric, nullable=False),
     Column("to_salary", Numeric, nullable=False),
     Column("recommended_skills", ARRAY(String, as_tuple=True), nullable=False),
+)
+key_skills_table: Final = Table(
+    "key_skills",
+    meta_data,
+    Column("id", Integer, autoincrement=True, primary_key=True),
+    Column("name", String, nullable=False, unique=True)
 )
 
 
