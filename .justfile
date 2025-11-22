@@ -65,10 +65,10 @@ check:
 [group("Migrations")]
 [doc("Run alembic upgrade")]
 migrations-run tag="head":
-    CONFIGURATION_PATH=infrastructure/configs/backend/config.toml alembic upgrade {{tag}}
+    CONFIGURATION_PATH=config.toml alembic upgrade {{tag}}
 
 [no-cd]
 [group("Migrations")]
 [doc("Create new alembic revision")]
 migrations-make message="":
-    CONFIGURATION_PATH=infrastructure/configs/backend/config.toml alembic revision --autogenerate -m "{{message}}"
+    CONFIGURATION_PATH=config.toml alembic revision --autogenerate -m "{{message}}"

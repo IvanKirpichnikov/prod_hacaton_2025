@@ -12,10 +12,10 @@ from template_project.application.common.enums import ExperienceType
 from template_project.application.resume.entity import ResumeId
 from template_project.application.resume.errors import ResumeDoesBelongUserError, ResumeNotFoundError
 from template_project.application.resume.interactors.add import AddResumeInteractor
+from template_project.application.resume.interactors.edit import EditResumeInteractor
 from template_project.application.resume.interactors.get import (
     GetResumeInteractor,
     GetResumeListInteractor,
-    ResumeListItemResponse,
 )
 
 security = HTTPBearer()
