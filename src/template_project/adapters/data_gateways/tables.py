@@ -205,28 +205,6 @@ resume_project_table: Final = Table(
     Column("name", String, nullable=False),
     Column("description", String, nullable=False),
 )
-vacancy_table: Final = Table(
-    "vacancies",
-    meta_data,
-    Column("id", UUID, primary_key=True),
-    Column("deleted_at", DateTime(timezone=True)),
-    Column("created_at", DateTime(timezone=True), nullable=False),
-    Column("position", String, nullable=False),
-    Column("from_salary", Numeric, nullable=False),
-    Column("to_salary", Numeric, nullable=False),
-    Column("experience_type", Enum(ExperienceType), nullable=False),
-    Column("description", nullable=False),
-    Column("key_skills", nullable=False),
-)
-vacancy_embedding_table: Final = Table(
-    "vacancy_embedding",
-    meta_data,
-    Column("id", UUID, primary_key=True),
-    Column("deleted_at", DateTime(timezone=True)),
-    Column("created_at", DateTime(timezone=True), nullable=False),
-    Column("vacancy_id", UUID, ForeignKey("vacancies.id", ondelete="CASCADE"), nullable=False),
-    Column("vector", Vector, nullable=False),
-)
 
 vacancy_table: Final = Table(
     "vacancy",
