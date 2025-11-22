@@ -64,7 +64,7 @@ services:
   ml:
     build:
       context: .
-      dockerfile: Containerfile.ml
+      dockerfile: Containerfile
       target: ml
       tags:
         - template-project-ml:latest
