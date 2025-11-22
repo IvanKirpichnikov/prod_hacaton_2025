@@ -31,7 +31,7 @@ def suitable_resumes_key(
     return wrapper
 
 
-class ResumeEmbeddingPipline:
+class ResumeEmbeddingPipeline:
     def __init__(
         self,
         unit_of_work: UnitOfWork,

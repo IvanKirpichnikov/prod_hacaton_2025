@@ -8,6 +8,7 @@ from template_project.application.resume.entity import (
     ResumeId,
     ResumePrediction,
 )
+from template_project.application.user.entity import UserId
 
 
 class ResumeDataGateway(Protocol):
@@ -17,6 +18,10 @@ class ResumeDataGateway(Protocol):
 
     @abstractmethod
     async def load(self, resume_id: ResumeId) -> Resume:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_by_user_id(self, user_id: UserId, limit: int, offset: int) -> Sequence[Resume]:
         raise NotImplementedError
 
 

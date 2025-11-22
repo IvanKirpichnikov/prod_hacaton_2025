@@ -12,8 +12,11 @@ from template_project.application.common.enums import ExperienceType
 from template_project.application.resume.entity import ResumeId
 from template_project.application.resume.errors import ResumeDoesBelongUserError, ResumeNotFoundError
 from template_project.application.resume.interactors.add import AddResumeInteractor
-from template_project.application.resume.interactors.edit import EditResumeInteractor
-from template_project.application.resume.interactors.get import GetResumeInteractor
+from template_project.application.resume.interactors.get import (
+    GetResumeInteractor,
+    GetResumeListInteractor,
+    ResumeListItemResponse,
+)
 
 security = HTTPBearer()
 router = APIRouter(route_class=DishkaRoute, tags=["Resume"], dependencies=[Depends(security)])
@@ -192,11 +195,23 @@ async def create_resume(
     },
 )
 async def get_resume_list(
-    limit: Annotated[int, Query(ge=1, le=100, description="Number of resumes to return", examples=[10])],
-    offset: Annotated[int, Query(ge=0, description="Number of resumes to skip", examples=[0])],
+    limit: Annotated[int, Query(ge=1, le=100)],
+    offset: Annotated[int, Query(ge=0)],
+    interactor: FromDishka[GetResumeListInteractor],
 ) -> GetResumeListResponse:
-    # TODO: Implement resume list retrieval
-    raise NotImplementedError
+    interactor_response: list[ResumeListItemResponse] = await interactor.execute(limit=limit, offset=offset)
+
+    return GetResumeListResponse(
+        resumes=[
+            ResumeListItem(
+                position=i.position,
+                about_me=i.about_me,
+                key_skills=i.key_skills,
+                experience_type=i.experience_type,
+            )
+            for i in interactor_response
+        ]
+    )
 
 
 @router.get(
