@@ -2416,6 +2416,7 @@ name = "template-project"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "adaptix" },
     { name = "dishka" },
     { name = "fastapi" },
     { name = "levenshtein" },
@@ -2427,7 +2428,6 @@ dependencies = [
 
 [package.dev-dependencies]
 backend = [
-    { name = "adaptix" },
     { name = "aioboto3" },
     { name = "argon2-cffi" },
     { name = "cryptography" },
@@ -2478,6 +2478,7 @@ types = [
 
 [package.metadata]
 requires-dist = [
+    { name = "adaptix", specifier = "==3.0.0b11" },
     { name = "dishka", specifier = "==1.7.2" },
     { name = "fastapi", specifier = "==0.119.0" },
     { name = "levenshtein", specifier = ">=0.27.3" },
@@ -2489,7 +2490,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 backend = [
-    { name = "adaptix", specifier = "==3.0.0b11" },
     { name = "aioboto3", specifier = "==15.5.0" },
     { name = "argon2-cffi", specifier = "==23.1.0" },
     { name = "cryptography", specifier = "==46.0.3" },
