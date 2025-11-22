@@ -23,6 +23,7 @@ class Resume(Entity[ResumeId]):
     key_skills: list[str]
     experience_type: ExperienceType
     down_resume_id: ResumeId | None = None
+    up_resume_id: ResumeId | None = None
 
     @classmethod
     def factory(
@@ -33,6 +34,7 @@ class Resume(Entity[ResumeId]):
         key_skills: list[str],
         experience_type: ExperienceType,
         down_resume_id: ResumeId | None = None,
+        up_resume_id: ResumeId | None = None,
     ) -> Self:
         return cls(
             id=ResumeId(uuid7()),
@@ -43,6 +45,7 @@ class Resume(Entity[ResumeId]):
             key_skills=key_skills,
             experience_type=experience_type,
             down_resume_id=down_resume_id,
+            up_resume_id=up_resume_id,
         )
 
 

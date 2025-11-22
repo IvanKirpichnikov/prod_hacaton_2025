@@ -97,6 +97,7 @@ resume_table: Final = Table(
     Column("key_skills", ARRAY(String, as_tuple=True), nullable=False),
     Column("experience_type", String, nullable=False),
     Column("down_resume_id", UUID, ForeignKey("resume.id", ondelete="CASCADE"), nullable=True, default=None),
+    Column("up_resume_id", UUID, ForeignKey("resume.id", ondelete="CASCADE"), nullable=True, default=None),
 )
 
 resume_embedding_table: Final = Table(

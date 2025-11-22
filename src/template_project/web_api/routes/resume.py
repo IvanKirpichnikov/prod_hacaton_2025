@@ -199,19 +199,7 @@ async def get_resume_list(
     offset: Annotated[int, Query(ge=0)],
     interactor: FromDishka[GetResumeListInteractor],
 ) -> GetResumeListResponse:
-    interactor_response: list[ResumeListItemResponse] = await interactor.execute(limit=limit, offset=offset)
-
-    return GetResumeListResponse(
-        resumes=[
-            ResumeListItem(
-                position=i.position,
-                about_me=i.about_me,
-                key_skills=i.key_skills,
-                experience_type=i.experience_type,
-            )
-            for i in interactor_response
-        ]
-    )
+    raise NotImplementedError
 
 
 @router.get(
