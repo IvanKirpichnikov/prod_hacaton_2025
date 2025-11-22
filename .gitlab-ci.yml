@@ -227,8 +227,8 @@ build-ml:
   <<: *build-config
   variables:
     IMAGE_NAME: $BASE_IMAGE_NAME/ml
-    CONTAINERFILE: Containerfile
-    BUILDTARGET: tests
+    CONTAINERFILE: Containerfile.ml
+    BUILDTARGET: ml
 
 lint:
   <<: *uv-job
