@@ -183,6 +183,23 @@ async def create_resume(
 
 
 @router.get(
+    "/resume/list",
+    summary="Get resume list",
+    description="Get paginated list of resumes",
+    responses={
+        200: {"description": "Resume list retrieved successfully", "model": GetResumeListResponse},
+        401: {"description": "Unauthorized - invalid or missing token"},
+    },
+)
+async def get_resume_list(
+    limit: Annotated[int, Query(ge=1, le=100, description="Number of resumes to return", examples=[10])],
+    offset: Annotated[int, Query(ge=0, description="Number of resumes to skip", examples=[0])],
+) -> GetResumeListResponse:
+    # TODO: Implement resume list retrieval
+    raise NotImplementedError
+
+
+@router.get(
     "/resume/{resume_id}",
     summary="Get resume",
     description="Get resume by ID with optional salary prediction",
@@ -224,23 +241,6 @@ async def get_resume(
         if interactor_response.prediction is not None
         else None,
     )
-
-
-@router.get(
-    "/resume/list",
-    summary="Get resume list",
-    description="Get paginated list of resumes",
-    responses={
-        200: {"description": "Resume list retrieved successfully", "model": GetResumeListResponse},
-        401: {"description": "Unauthorized - invalid or missing token"},
-    },
-)
-async def get_resume_list(
-    limit: Annotated[int, Query(ge=1, le=100, description="Number of resumes to return", examples=[10])],
-    offset: Annotated[int, Query(ge=0, description="Number of resumes to skip", examples=[0])],
-) -> GetResumeListResponse:
-    # TODO: Implement resume list retrieval
-    raise NotImplementedError
 
 
 class PatchResumeRequest(BaseModel):
