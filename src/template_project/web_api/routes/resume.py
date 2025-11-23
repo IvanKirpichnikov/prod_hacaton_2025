@@ -83,14 +83,14 @@ class EducationItem(BaseModel):
 class ProjectItem(BaseModel):
     name: str = Field(min_length=1, max_length=200, description="Project name", examples=["Rekomenci fluon"])
     description: str = Field(
-        min_length=1, max_length=2000, description="Project description", examples=["fucking shit"]
+        min_length=1, max_length=2000, description="Project description", examples=["some description"]
     )
 
     model_config = {
         "json_schema_extra": {
             "example": {
                 "name": "Rekomenci fluon",
-                "description": "fucking shit",
+                "description": "some description",
             }
         }
     }
@@ -139,7 +139,7 @@ class CreateResumeRequest(BaseModel):
                 "projects": [
                     {
                         "name": "Rekomenci fluon",
-                        "description": "fucking shit",
+                        "description": "some description",
                     }
                 ],
             }
@@ -207,7 +207,7 @@ class ResumeResponse(BaseModel):
                 "projects": [
                     {
                         "name": "Rekomenci fluon",
-                        "description": "fucking shit",
+                        "description": "some description",
                     }
                 ],
                 "prediction": {
@@ -258,7 +258,7 @@ class ResumeListItem(BaseModel):
                 "projects": [
                     {
                         "name": "Rekomenci fluon",
-                        "description": "fucking shit",
+                        "description": "some description",
                     }
                 ],
             }
@@ -302,7 +302,7 @@ class GetResumeListResponse(BaseModel):
                         "projects": [
                             {
                                 "name": "Rekomenci fluon",
-                                "description": "fucking shit",
+                                "description": "some description",
                             }
                         ],
                     }
@@ -348,7 +348,7 @@ class GetResumeHistoryResponse(BaseModel):
                         "projects": [
                             {
                                 "name": "Rekomenci fluon",
-                                "description": "fucking shit",
+                                "description": "some description",
                             }
                         ],
                     }
@@ -598,7 +598,7 @@ class PatchResumeRequest(BaseModel):
                 "projects": [
                     {
                         "name": "Rekomenci fluon",
-                        "description": "fucking shit",
+                        "description": "some description",
                     }
                 ],
             }
@@ -643,7 +643,7 @@ class PatchResumeResponse(BaseModel):
                 "projects": [
                     {
                         "name": "Rekomenci fluon",
-                        "description": "fucking shit",
+                        "description": "some description",
                     }
                 ],
             }
