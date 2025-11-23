@@ -266,6 +266,7 @@ test:
     COMPOSE_PROFILES: |
       --profile migrations
       --profile tests
+      --profile ml
   script:
     - apk add --no-cache docker-compose
     - export PROFILES="$(printf '%s ' $COMPOSE_PROFILES)"
