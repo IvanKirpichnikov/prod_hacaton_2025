@@ -54,6 +54,8 @@ dev = [
     { include-group = "tests" },
     { include-group = "linters" },
     { include-group = "migrations" },
+    { include-group = "ml" },
+    { include-group = "backend" },
 ]
 
 [project.scripts]
