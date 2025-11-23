@@ -3,6 +3,9 @@ config.toml
 docker-compose.yml
 .idea
 firebase.json
+dumps
+full_skills_unique.json
+filtered_vacancies.csv
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
