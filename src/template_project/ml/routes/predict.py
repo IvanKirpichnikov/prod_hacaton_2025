@@ -40,9 +40,9 @@ class VacancyInputModel(BaseModel):
 class PredictSalaryRequestModel(BaseModel):
     resume_id: ResumeId = Field(description="Resume ID", examples=["01234567-89ab-cdef-0123-456789abcdef"])
     key_skills: list[str] = Field(
-        min_length=1, description="List of key skills from resume", examples=[["Python", "FastAPI", "PostgreSQL"]]
+        description="List of key skills from resume", examples=[["Python", "FastAPI", "PostgreSQL"]]
     )
-    vacancies: list[VacancyInputModel] = Field(min_length=1, description="List of relevant vacancies", examples=[[]])
+    vacancies: list[VacancyInputModel] = Field(description="List of relevant vacancies", examples=[[]])
 
     model_config = {
         "json_schema_extra": {

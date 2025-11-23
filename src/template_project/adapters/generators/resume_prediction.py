@@ -22,7 +22,7 @@ class DefaultResumePredictionGenerator(ResumePredictionGenerator):
             key_skills=resume.key_skills,
             suituble_vacancies=[
                 SuitableVacancyDs(
-                    vacancy_id=suituble_vacancy.vacancy.id,
+                    vacancy_id=str(suituble_vacancy.vacancy.id),
                     from_salary=suituble_vacancy.vacancy.from_salary,
                     to_salary=suituble_vacancy.vacancy.to_salary,
                     key_skills=suituble_vacancy.vacancy.key_skills,
