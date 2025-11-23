@@ -2,9 +2,9 @@ from decimal import Decimal
 from http import HTTPStatus
 from typing import Annotated
 
-from dishka import FromDishka
+from dishka import AsyncContainer, FromDishka
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -27,6 +27,10 @@ from template_project.application.resume.interactors.get import (
     GetResumeHistoryInteractor,
     GetResumeInteractor,
     GetResumeListInteractor,
+)
+from template_project.application.resume.interactors.prediction_pipeline import (
+    PredictResumeRequest,
+    ResumePredictionInteractor,
 )
 
 security = HTTPBearer()
@@ -223,6 +227,10 @@ class ResumeListItem(BaseModel):
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
     experience_type: ExperienceType = Field(description="Experience type")
+    experience: list[ExperienceItem] = Field(description="Work experience list")
+    education: list[EducationItem] = Field(description="Education list")
+    projects: list[ProjectItem] = Field(description="Projects list")
+    prediction: SalaryPrediction | None = Field(None, description="Salary prediction (can be null)")
 
     model_config = {
         "json_schema_extra": {
@@ -232,6 +240,27 @@ class ResumeListItem(BaseModel):
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL"],
                 "experience_type": "between3And6",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
             }
         }
     }
@@ -251,9 +280,31 @@ class GetResumeListResponse(BaseModel):
                 "resumes": [
                     {
                         "position": "Python Developer",
+                        "location": "Moscow",
                         "about_me": "Experienced Python developer",
                         "key_skills": ["Python", "FastAPI"],
                         "experience_type": "between3And6",
+                        "experience": [
+                            {
+                                "place": "T-bank",
+                                "description": "some description lorem ipsum",
+                                "months_duration": 12,
+                            }
+                        ],
+                        "education": [
+                            {
+                                "place": "Central university",
+                                "grade": "bachelor",
+                                "specialization": "IT guy",
+                                "description": "optional field, if user want add something",
+                            }
+                        ],
+                        "projects": [
+                            {
+                                "name": "Rekomenci fluon",
+                                "description": "fucking shit",
+                            }
+                        ],
                     }
                 ]
             }
@@ -275,9 +326,31 @@ class GetResumeHistoryResponse(BaseModel):
                 "resumes": [
                     {
                         "position": "Python Developer",
+                        "location": "Moscow",
                         "about_me": "Experienced Python developer",
                         "key_skills": ["Python", "FastAPI"],
                         "experience_type": "between3And6",
+                        "experience": [
+                            {
+                                "place": "T-bank",
+                                "description": "some description lorem ipsum",
+                                "months_duration": 12,
+                            }
+                        ],
+                        "education": [
+                            {
+                                "place": "Central university",
+                                "grade": "bachelor",
+                                "specialization": "IT guy",
+                                "description": "optional field, if user want add something",
+                            }
+                        ],
+                        "projects": [
+                            {
+                                "name": "Rekomenci fluon",
+                                "description": "fucking shit",
+                            }
+                        ],
                     }
                 ]
             }
@@ -296,6 +369,8 @@ class GetResumeHistoryResponse(BaseModel):
 )
 async def create_resume(
     request: CreateResumeRequest,
+    background_tasks: BackgroundTasks,
+    fastapi_request: Request,
     interactor: FromDishka[AddResumeInteractor],
 ) -> CreateResumeResponse:
     experience = (
@@ -332,6 +407,18 @@ async def create_resume(
         education=education,
         projects=projects,
     )
+
+    async def run_prediction(resume_id: ResumeId, container: AsyncContainer) -> None:
+        async with container() as request_container:
+            prediction_interactor = await request_container.get(ResumePredictionInteractor)
+            await prediction_interactor.execute(PredictResumeRequest(resume_id=resume_id))
+
+    background_tasks.add_task(
+        run_prediction,
+        interactor_response,
+        fastapi_request.app.state.dishka_container,
+    )
+
     return CreateResumeResponse(
         resume_id=interactor_response,
     )
@@ -361,6 +448,37 @@ async def get_resume_list(
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
+                experience=[
+                    ExperienceItem(
+                        place=exp.place,
+                        description=exp.description,
+                        months_duration=exp.months_duration,
+                    )
+                    for exp in r.experience
+                ],
+                education=[
+                    EducationItem(
+                        place=edu.place,
+                        grade=edu.grade,
+                        specialization=edu.specialization,
+                        description=edu.description,
+                    )
+                    for edu in r.education
+                ],
+                projects=[
+                    ProjectItem(
+                        name=proj.name,
+                        description=proj.description,
+                    )
+                    for proj in r.projects
+                ],
+                prediction=SalaryPrediction(
+                    from_salary=r.prediction.from_salary,
+                    to_salary=r.prediction.to_salary,
+                    recommended_skills=r.prediction.recommended_skills,
+                )
+                if r.prediction is not None
+                else None,
             )
             for r in interactor_response
         ]
@@ -570,6 +688,37 @@ async def get_resume_history(
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
+                experience=[
+                    ExperienceItem(
+                        place=exp.place,
+                        description=exp.description,
+                        months_duration=exp.months_duration,
+                    )
+                    for exp in r.experience
+                ],
+                education=[
+                    EducationItem(
+                        place=edu.place,
+                        grade=edu.grade,
+                        specialization=edu.specialization,
+                        description=edu.description,
+                    )
+                    for edu in r.education
+                ],
+                projects=[
+                    ProjectItem(
+                        name=proj.name,
+                        description=proj.description,
+                    )
+                    for proj in r.projects
+                ],
+                prediction=SalaryPrediction(
+                    from_salary=r.prediction.from_salary,
+                    to_salary=r.prediction.to_salary,
+                    recommended_skills=r.prediction.recommended_skills,
+                )
+                if r.prediction is not None
+                else None,
             )
             for r in interactor_response
         ]
@@ -590,6 +739,8 @@ async def get_resume_history(
 async def patch_resume(
     resume_id: ResumeId,
     request: PatchResumeRequest,
+    background_tasks: BackgroundTasks,
+    fastapi_request: Request,
     interactor: FromDishka[EditResumeInteractor],
 ) -> PatchResumeResponse:
     try:
@@ -627,6 +778,17 @@ async def patch_resume(
             experience=experience,
             education=education,
             projects=projects,
+        )
+
+        async def run_prediction(resume_id: ResumeId, container: AsyncContainer) -> None:
+            async with container() as request_container:
+                prediction_interactor = await request_container.get(ResumePredictionInteractor)
+                await prediction_interactor.execute(PredictResumeRequest(resume_id=resume_id))
+
+        background_tasks.add_task(
+            run_prediction,
+            interactor_response.id,
+            fastapi_request.app.state.dishka_container,
         )
     except ResumeDoesBelongUserError as error:
         raise HTTPException(

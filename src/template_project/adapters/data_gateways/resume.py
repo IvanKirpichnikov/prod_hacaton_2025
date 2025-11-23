@@ -26,7 +26,6 @@ from template_project.application.resume.entity import (
     ResumePrediction,
     ResumeProject,
 )
-from template_project.application.resume.errors import ResumeNotFoundError
 from template_project.application.user.entity import UserId
 
 
@@ -35,12 +34,8 @@ class DefaultResumeDataGateway(ResumeDataGateway):
         self._session = session
 
     @override
-    async def load(self, resume_id: ResumeId) -> Resume:
-        resume = await self._session.get(Resume, resume_id)
-        if resume is None:
-            raise ResumeNotFoundError(resume_id=resume_id)
-
-        return resume
+    async def load_by_resume_id(self, resume_id: ResumeId) -> Resume | None:
+        return await self._session.get(Resume, resume_id)
 
     @override
     async def list_by_user_id(self, user_id: UserId, limit: int, offset: int) -> Sequence[Resume]:
@@ -64,11 +59,15 @@ class DefaultResumeDataGateway(ResumeDataGateway):
     async def get_history(self, resume_id: ResumeId) -> Sequence[Resume]:
         # TODO: N+1
         history: list[Resume] = []
-        current_resume = await self.load(resume_id)
+        current_resume = await self.load_by_resume_id(resume_id)
+        if current_resume is None:
+            return history
         history.append(current_resume)
 
         while current_resume.down_resume_id is not None:
-            current_resume = await self.load(current_resume.down_resume_id)
+            current_resume = await self.load_by_resume_id(current_resume.down_resume_id)
+            if current_resume is None:
+                break
             history.append(current_resume)
 
         return history

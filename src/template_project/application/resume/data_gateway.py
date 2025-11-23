@@ -15,7 +15,7 @@ from template_project.application.user.entity import UserId
 
 class ResumeDataGateway(Protocol):
     @abstractmethod
-    async def load(self, resume_id: ResumeId) -> Resume:
+    async def load_by_resume_id(self, resume_id: ResumeId) -> Resume | None:
         raise NotImplementedError
 
     @abstractmethod
