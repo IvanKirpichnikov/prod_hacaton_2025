@@ -22,7 +22,7 @@ class DefaultVacancyDataGateway(VacancyDataGateway):
         statement = (
             select(Vacancy, label("resume_similarity", similarity_expr))
             .join(VacancyEmbedding, vacancy_embedding_table.c.vacancy_id == vacancy_table.c.id)
-            .where(similarity_expr >= 0.5)
+            .where(similarity_expr >= 0.0)
             .order_by(distance_expr.asc())
             .limit(100)
         )
