@@ -93,8 +93,8 @@ class ExperienceTypeType(TypeDecorator[ExperienceType]):
         if isinstance(value, str):
             try:
                 return ExperienceType(value)
-            except ValueError:
-                raise ValueError(f"Invalid experience_type value: {value}")
+            except ValueError as err:
+                raise ValueError(f"Invalid experience_type value: {value}") from err
         raise ValueError(f"Cannot convert {type(value)} to ExperienceType")
 
 
