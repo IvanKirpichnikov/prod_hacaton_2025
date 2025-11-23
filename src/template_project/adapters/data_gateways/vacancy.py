@@ -20,6 +20,8 @@ class DefaultVacancyDataGateway(VacancyDataGateway):
             select(Vacancy, label("resume_similarity", vacancy_embedding_table.c.vector.cosine_distance(vector)))
             .join(VacancyEmbedding, vacancy_embedding_table.c.vacancy_id == vacancy_table.c.id)
             .where(vacancy_embedding_table.c.vector.cosine_distance(vector) > 0.5)
+            .order_by(vacancy_embedding_table.c.vector.cosine_distance(vector).asc())
+            .limit(100)
         )
         result = await self._session.execute(statement)
         return [

@@ -15,20 +15,20 @@ class DefaultResumePredictionGenerator(ResumePredictionGenerator):
     async def generate(
         self,
         resume: Resume,
-        suituble_vacancies: Sequence[SuitableVacancy],
+        suitable_vacancies: Sequence[SuitableVacancy],
     ) -> ResumePrediction:
         response = await self._ml_api_gateway.generate_resume_prediction(
             resume_id=resume.id,
             key_skills=resume.key_skills,
-            suituble_vacancies=[
+            suitable_vacancies=[
                 SuitableVacancyDs(
-                    vacancy_id=suituble_vacancy.vacancy.id,
-                    from_salary=suituble_vacancy.vacancy.from_salary,
-                    to_salary=suituble_vacancy.vacancy.to_salary,
-                    key_skills=suituble_vacancy.vacancy.key_skills,
-                    resume_similarity=suituble_vacancy.resume_similarity,
+                    vacancy_id=suitable_vacancy.vacancy.id,
+                    from_salary=suitable_vacancy.vacancy.from_salary,
+                    to_salary=suitable_vacancy.vacancy.to_salary,
+                    key_skills=suitable_vacancy.vacancy.key_skills,
+                    resume_similarity=suitable_vacancy.resume_similarity,
                 )
-                for suituble_vacancy in suituble_vacancies
+                for suitable_vacancy in suitable_vacancies
             ],
         )
         return ResumePrediction.factory(

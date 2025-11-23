@@ -11,6 +11,6 @@ class ResumePredictionGenerator(Protocol):
     async def generate(
         self,
         resume: Resume,
-        suituble_vacancies: Sequence[SuitableVacancy],
+        suitable_vacancies: Sequence[SuitableVacancy],
     ) -> ResumePrediction:
         raise NotImplementedError

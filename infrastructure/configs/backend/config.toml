@@ -24,4 +24,4 @@ access_key = ""
 secret_key = ""
 
 [ml_api]
-url = "http://localhost:90"
+url = "http://ml:8081"

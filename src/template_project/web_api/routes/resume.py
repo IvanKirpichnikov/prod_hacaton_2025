@@ -2,9 +2,9 @@ from decimal import Decimal
 from http import HTTPStatus
 from typing import Annotated
 
-from dishka import FromDishka
+from dishka import AsyncContainer, FromDishka
 from dishka.integrations.fastapi import DishkaRoute
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -27,6 +27,10 @@ from template_project.application.resume.interactors.get import (
     GetResumeHistoryInteractor,
     GetResumeInteractor,
     GetResumeListInteractor,
+)
+from template_project.application.resume.interactors.prediction_pipeline import (
+    PredictResumeRequest,
+    ResumePredictionInteractor,
 )
 
 security = HTTPBearer()
@@ -296,6 +300,8 @@ class GetResumeHistoryResponse(BaseModel):
 )
 async def create_resume(
     request: CreateResumeRequest,
+    background_tasks: BackgroundTasks,
+    fastapi_request: Request,
     interactor: FromDishka[AddResumeInteractor],
 ) -> CreateResumeResponse:
     experience = (
@@ -332,6 +338,18 @@ async def create_resume(
         education=education,
         projects=projects,
     )
+
+    async def run_prediction(resume_id: ResumeId, container: AsyncContainer) -> None:
+        async with container() as request_container:
+            prediction_interactor = await request_container.get(ResumePredictionInteractor)
+            await prediction_interactor.execute(PredictResumeRequest(resume_id=resume_id))
+
+    background_tasks.add_task(
+        run_prediction,
+        interactor_response,
+        fastapi_request.app.state.dishka_container,
+    )
+
     return CreateResumeResponse(
         resume_id=interactor_response,
     )
@@ -590,6 +608,8 @@ async def get_resume_history(
 async def patch_resume(
     resume_id: ResumeId,
     request: PatchResumeRequest,
+    background_tasks: BackgroundTasks,
+    fastapi_request: Request,
     interactor: FromDishka[EditResumeInteractor],
 ) -> PatchResumeResponse:
     try:
@@ -627,6 +647,17 @@ async def patch_resume(
             experience=experience,
             education=education,
             projects=projects,
+        )
+
+        async def run_prediction(resume_id: ResumeId, container: AsyncContainer) -> None:
+            async with container() as request_container:
+                prediction_interactor = await request_container.get(ResumePredictionInteractor)
+                await prediction_interactor.execute(PredictResumeRequest(resume_id=resume_id))
+
+        background_tasks.add_task(
+            run_prediction,
+            interactor_response.id,
+            fastapi_request.app.state.dishka_container,
         )
     except ResumeDoesBelongUserError as error:
         raise HTTPException(

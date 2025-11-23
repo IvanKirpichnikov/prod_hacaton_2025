@@ -33,7 +33,7 @@ class PredictSalaryResponse:
 
 
 @to_interactor
-class PredictSalaryInteractor:
+class PredictModelInteractor:
     async def execute(self, request: PredictSalaryRequest) -> PredictSalaryResponse:
         salary_from, salary_to = self._predict_salary(request.vacancies, request.key_skills)
         recommended_skills = self._recommend_skills(request.vacancies, request.key_skills)
