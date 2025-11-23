@@ -22,7 +22,7 @@ from sqlalchemy.orm import registry
 
 from template_project.application.access_token.entity import AccessToken
 from template_project.application.auth_identity.entity import AuthIdentity, AuthMethod
-from template_project.application.common.enums import EducationGrade
+from template_project.application.common.enums import EducationGrade, ExperienceType
 from template_project.application.notification_device.entity import NotificationDevice
 from template_project.application.resume.entity import (
     Resume,
@@ -94,7 +94,7 @@ class ExperienceTypeType(TypeDecorator[ExperienceType]):
             try:
                 return ExperienceType(value)
             except ValueError:
-                raise ValueError(f"Invalid experience_type value: {value}")
+                raise ValueError(f"Invalid experience_type value: {value}") from None
         raise ValueError(f"Cannot convert {type(value)} to ExperienceType")
 
 
