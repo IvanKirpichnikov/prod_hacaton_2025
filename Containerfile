@@ -36,6 +36,8 @@ COPY ./src ./src
 
 RUN uv sync --frozen --no-dev --no-cache --group ml
 
+RUN uv add prometheus-fastapi-instrumentator
+
 
 # Stage 4: Backend Runtime
 FROM ${PY_IMAGE} AS runtime

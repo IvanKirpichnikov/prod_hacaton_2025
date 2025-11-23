@@ -1,5 +1,19 @@
 # Rekomenci fluon *(рэкоменси флюйон)*
 
+## Креды
+
+### Coolify (https://paas.hackaton.itqdev.xyz)
+login: `expert@tbank.ru`
+password: `#lt5aEEiab^JgBd
+
+### Grafana (https://grafana.hackaton.itqdev.xyz)
+login: `admin`
+password: `rFZVf9pCELm9fWqJ724pLMgNrjyInel3`
+
+### Cadvisor (https://cadvisor.hackaton.itqdev.xyz)
+
+### Prometheus (https://prometheus.hackaton.itqdev.xyz)
+
 ## **Кейс — сколько ты зарабатываешь?**
 
 ## Для продактов
