@@ -227,6 +227,10 @@ class ResumeListItem(BaseModel):
     about_me: str = Field(description="About me section")
     key_skills: list[str] = Field(description="List of key skills")
     experience_type: ExperienceType = Field(description="Experience type")
+    experience: list[ExperienceItem] = Field(description="Work experience list")
+    education: list[EducationItem] = Field(description="Education list")
+    projects: list[ProjectItem] = Field(description="Projects list")
+    prediction: SalaryPrediction | None = Field(None, description="Salary prediction (can be null)")
 
     model_config = {
         "json_schema_extra": {
@@ -236,6 +240,27 @@ class ResumeListItem(BaseModel):
                 "about_me": "Experienced Python developer with 5 years of experience",
                 "key_skills": ["Python", "FastAPI", "PostgreSQL"],
                 "experience_type": "between3And6",
+                "experience": [
+                    {
+                        "place": "T-bank",
+                        "description": "some description lorem ipsum",
+                        "months_duration": 12,
+                    }
+                ],
+                "education": [
+                    {
+                        "place": "Central university",
+                        "grade": "bachelor",
+                        "specialization": "IT guy",
+                        "description": "optional field, if user want add something",
+                    }
+                ],
+                "projects": [
+                    {
+                        "name": "Rekomenci fluon",
+                        "description": "fucking shit",
+                    }
+                ],
             }
         }
     }
@@ -255,9 +280,31 @@ class GetResumeListResponse(BaseModel):
                 "resumes": [
                     {
                         "position": "Python Developer",
+                        "location": "Moscow",
                         "about_me": "Experienced Python developer",
                         "key_skills": ["Python", "FastAPI"],
                         "experience_type": "between3And6",
+                        "experience": [
+                            {
+                                "place": "T-bank",
+                                "description": "some description lorem ipsum",
+                                "months_duration": 12,
+                            }
+                        ],
+                        "education": [
+                            {
+                                "place": "Central university",
+                                "grade": "bachelor",
+                                "specialization": "IT guy",
+                                "description": "optional field, if user want add something",
+                            }
+                        ],
+                        "projects": [
+                            {
+                                "name": "Rekomenci fluon",
+                                "description": "fucking shit",
+                            }
+                        ],
                     }
                 ]
             }
@@ -279,9 +326,31 @@ class GetResumeHistoryResponse(BaseModel):
                 "resumes": [
                     {
                         "position": "Python Developer",
+                        "location": "Moscow",
                         "about_me": "Experienced Python developer",
                         "key_skills": ["Python", "FastAPI"],
                         "experience_type": "between3And6",
+                        "experience": [
+                            {
+                                "place": "T-bank",
+                                "description": "some description lorem ipsum",
+                                "months_duration": 12,
+                            }
+                        ],
+                        "education": [
+                            {
+                                "place": "Central university",
+                                "grade": "bachelor",
+                                "specialization": "IT guy",
+                                "description": "optional field, if user want add something",
+                            }
+                        ],
+                        "projects": [
+                            {
+                                "name": "Rekomenci fluon",
+                                "description": "fucking shit",
+                            }
+                        ],
                     }
                 ]
             }
@@ -379,6 +448,37 @@ async def get_resume_list(
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
+                experience=[
+                    ExperienceItem(
+                        place=exp.place,
+                        description=exp.description,
+                        months_duration=exp.months_duration,
+                    )
+                    for exp in r.experience
+                ],
+                education=[
+                    EducationItem(
+                        place=edu.place,
+                        grade=edu.grade,
+                        specialization=edu.specialization,
+                        description=edu.description,
+                    )
+                    for edu in r.education
+                ],
+                projects=[
+                    ProjectItem(
+                        name=proj.name,
+                        description=proj.description,
+                    )
+                    for proj in r.projects
+                ],
+                prediction=SalaryPrediction(
+                    from_salary=r.prediction.from_salary,
+                    to_salary=r.prediction.to_salary,
+                    recommended_skills=r.prediction.recommended_skills,
+                )
+                if r.prediction is not None
+                else None,
             )
             for r in interactor_response
         ]
@@ -588,6 +688,37 @@ async def get_resume_history(
                 about_me=r.about_me,
                 key_skills=r.key_skills,
                 experience_type=r.experience_type,
+                experience=[
+                    ExperienceItem(
+                        place=exp.place,
+                        description=exp.description,
+                        months_duration=exp.months_duration,
+                    )
+                    for exp in r.experience
+                ],
+                education=[
+                    EducationItem(
+                        place=edu.place,
+                        grade=edu.grade,
+                        specialization=edu.specialization,
+                        description=edu.description,
+                    )
+                    for edu in r.education
+                ],
+                projects=[
+                    ProjectItem(
+                        name=proj.name,
+                        description=proj.description,
+                    )
+                    for proj in r.projects
+                ],
+                prediction=SalaryPrediction(
+                    from_salary=r.prediction.from_salary,
+                    to_salary=r.prediction.to_salary,
+                    recommended_skills=r.prediction.recommended_skills,
+                )
+                if r.prediction is not None
+                else None,
             )
             for r in interactor_response
         ]

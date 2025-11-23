@@ -41,23 +41,21 @@ def _filter_and_sort_vacancies(
     suitable_vacancies: list[SuitableVacancy],
     limit: int = 50,
 ) -> list[SuitableVacancy]:
-    def is_suitable(vacancy: SuitableVacancy) -> bool:
-        experience_match = resume.experience_type == vacancy.vacancy.experience_type
-        skills_matching = _calculate_skills_matching(resume.key_skills, vacancy.vacancy.key_skills)
-        skills_match = skills_matching >= 0.5
-        return experience_match and skills_match
+    def calculate_priority(vacancy: SuitableVacancy) -> float:
+        priority = vacancy.resume_similarity
 
-    filtered = [v for v in suitable_vacancies if is_suitable(v)]
+        if resume.experience_type == vacancy.vacancy.experience_type:
+            priority += 0.1
 
-    if len(filtered) >= limit:
-        filtered.sort(key=lambda v: v.resume_similarity, reverse=True)
-        return filtered[:limit]
+        if resume.key_skills:
+            skills_matching = _calculate_skills_matching(resume.key_skills, vacancy.vacancy.key_skills)
+            priority += skills_matching * 0.2
 
-    remaining = [v for v in suitable_vacancies if v not in filtered]
-    remaining.sort(key=lambda v: v.resume_similarity, reverse=True)
+        return priority
 
-    total_needed = limit - len(filtered)
-    return filtered + remaining[:total_needed]
+    sorted_vacancies = sorted(suitable_vacancies, key=calculate_priority, reverse=True)
+
+    return sorted_vacancies[:limit]
 
 
 @to_data_structure
