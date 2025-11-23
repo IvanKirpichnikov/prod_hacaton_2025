@@ -13,6 +13,7 @@ from dishka import AsyncContainer
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from sentence_transformers import SentenceTransformer
 
 from template_project.ml.configuration import load_configuration
@@ -68,6 +69,7 @@ def make_asgi_application(
     app.include_router(healthcheck.router)
     app.include_router(embed.router)
     app.include_router(predict.router)
+    Instrumentator().instrument(app).expose(app)
 
     setup_dishka(container=ioc, app=app)
 
