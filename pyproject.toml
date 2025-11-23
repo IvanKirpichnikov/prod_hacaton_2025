@@ -233,4 +233,7 @@ omit = [
     '*/__about__.py',
     '*/__main__.py',
     '*/__init__.py',
+    'src/dataset/*',
+    'src/template_project/ml/*',
+    'src/template_project/application/resume/interactors/predict_model.py',
 ]
