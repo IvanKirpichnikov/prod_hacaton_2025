@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Numeric,
@@ -178,7 +179,7 @@ resume_embedding_table: Final = Table(
     Column("deleted_at", DateTime(timezone=True)),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("resume_id", UUID, ForeignKey("resume.id", ondelete="CASCADE"), nullable=False),
-    Column("vector", Vector, nullable=False),
+    Column("vector", Vector(384), nullable=False),
 )
 resume_prediction_table: Final = Table(
     "resume_prediction",
@@ -255,7 +256,22 @@ vacancy_embedding_table: Final = Table(
     Column("deleted_at", DateTime(timezone=True)),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("vacancy_id", UUID, ForeignKey("vacancy.id", ondelete="CASCADE"), nullable=False),
-    Column("vector", Vector, nullable=False),
+    Column("vector", Vector(384), nullable=False),
+)
+
+key_skills_name_trgm_index: Final = Index(
+    "ix_key_skills_name_trgm",
+    key_skills_table.c.name,
+    postgresql_using="gin",
+    postgresql_ops={"name": "gin_trgm_ops"},
+)
+
+vacancy_embedding_vector_cosine_index: Final = Index(
+    "ix_vacancy_embedding_vector_cosine",
+    vacancy_embedding_table.c.vector,
+    postgresql_using="hnsw",
+    postgresql_ops={"vector": "vector_cosine_ops"},
+    postgresql_with={"m": 32, "ef_construction": 256},
 )
 
 

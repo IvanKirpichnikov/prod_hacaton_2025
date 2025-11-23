@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import override
 
-from sqlalchemy import label, select
+from sqlalchemy import label, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from template_project.adapters.data_gateways.tables import vacancy_embedding_table, vacancy_table
@@ -16,6 +16,7 @@ class DefaultVacancyDataGateway(VacancyDataGateway):
 
     @override
     async def get_suitable(self, vector: list[float]) -> Sequence[SuitableVacancy]:
+        await self._session.execute(text("SET LOCAL hnsw.ef_search = 128"))
         distance_expr = vacancy_embedding_table.c.vector.cosine_distance(vector)
         similarity_expr = 1 - distance_expr
         statement = (
