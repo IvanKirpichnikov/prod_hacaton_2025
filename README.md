@@ -4,7 +4,7 @@
 
 ### Coolify (https://paas.hackaton.itqdev.xyz)
 login: `expert@tbank.ru`
-password: `#lt5aEEiab^JgBd
+password: `#lt5aEEiab^JgBd`
 
 ### Grafana (https://grafana.hackaton.itqdev.xyz)
 login: `admin`
